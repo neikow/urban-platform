@@ -44,7 +44,31 @@
                 {% endif %}
             </div>
         {% endif %}
-        <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center gap-1.5">
+    </div>
+    <div class="p-5">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-2.5">
+            <div class="flex items-center gap-1 section-label">
+                {% if publication.is_event %}
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-3 w-3 shrink-0"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        />
+                    </svg>
+                    <span>{{ publication.event_date|date:"d/m/Y H:i" }}</span>
+                {% else %}
+                    <span>{{ publication.first_published_at|date:"d/m/Y" }}</span>
+                {% endif %}
+            </div>
             {% if publication.is_event %}
                 {% if show_type %}
                     <span
@@ -60,9 +84,7 @@
                         class="badge badge-warning text-3xs font-bold uppercase tracking-wide"
                     >{% trans "Ongoing" %}</span>
                 {% elif publication.is_past %}
-                    <span
-                        class="badge badge-ghost text-3xs font-bold uppercase tracking-wide bg-base-100/80"
-                    >{% trans "Past" %}</span>
+                    <span class="badge badge-ghost text-3xs font-bold uppercase tracking-wide">{% trans "Past" %}</span>
                 {% endif %}
             {% else %}
                 {% if show_type %}
@@ -73,30 +95,6 @@
                 {% for rubric in publication.rubrics.all %}
                     <span class="badge badge-secondary text-3xs font-bold uppercase tracking-wide">{{ rubric }}</span>
                 {% endfor %}
-            {% endif %}
-        </div>
-    </div>
-    <div class="p-5">
-        <div class="flex items-center gap-1 section-label mb-2.5">
-            {% if publication.is_event %}
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="h-3 w-3 shrink-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    aria-hidden="true"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                </svg>
-                <span>{{ publication.event_date|date:"d/m/Y H:i" }}</span>
-            {% else %}
-                <span>{{ publication.first_published_at|date:"d/m/Y" }}</span>
             {% endif %}
         </div>
         <h3 class="font-display font-bold text-2xl leading-tight text-base-content group-hover:text-primary transition-colors duration-200 mb-2">

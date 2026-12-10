@@ -1,5 +1,12 @@
 {% load i18n %}
-<section class="home-section home-section--plain no-page-style" aria-labelledby="card-list-title">
+<section
+    class="home-section home-section--plain no-page-style"
+    {% if value.title %}
+        aria-labelledby="card-list-title"
+    {% else %}
+        aria-label="{% firstof value.label _("Resources") %}"
+    {% endif %}
+>
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
         {% if is_block_preview %}
             {% include "home/blocks/_header.html" with label=value.label title=value.title heading_id="card-list-title" %}
@@ -9,9 +16,14 @@
             <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end mb-8 gap-4">
                 <div>
                     <p class="section-label mb-1.5">{% firstof value.label _("Resources") %}</p>
-                    <h2 id="card-list-title" class="font-display font-black uppercase text-display-sm leading-tight">
-                        {% firstof value.title _("Latest additions") %}
-                    </h2>
+                    {% if value.title %}
+                        <h2
+                            id="card-list-title"
+                            class="font-display font-black uppercase text-display-sm leading-tight"
+                        >
+                            {{ value.title }}
+                        </h2>
+                    {% endif %}
                 </div>
                 {% trans 'Search resources' as aria_label %}
                 {% trans "Search for a resource..." as placeholder %}

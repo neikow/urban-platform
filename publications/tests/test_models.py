@@ -268,7 +268,7 @@ class PublicationIndexPageModelTest(TestCase):
 
         response = self.client.get(self.publication_index.url + "?type=projects")
 
-        self.assertContains(response, _("All urban planning"))
+        self.assertContains(response, _("All projects"))
 
     def test_pagination_links_keep_filters(self) -> None:
         for i in range(15):

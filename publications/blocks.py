@@ -43,7 +43,7 @@ class PublicationListBlock(IndexListBlock):
         description = _(
             "Projects and events, with search and filters, and links to follow the news."
         )
-        preview_value = {"label": "Publications", "title": "Dernières publications"}
+        preview_value = {"label": "Publications"}
 
 
 PUBLICATION_INDEX_BLOCK_TYPES: BlockTypeList = [
