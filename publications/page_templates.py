@@ -221,7 +221,7 @@ EVENT_TEMPLATES = (PUBLIC_MEETING, WORKSHOP, WALK)
 
 PUBLICATION_LIST = {
     "type": BLOCK_TYPE_PUBLICATION_LIST,
-    "value": {"label": "Publications", "title": "Dernières publications"},
+    "value": {"label": "Publications"},
 }
 
 FOLLOW_THE_NEWS = section(

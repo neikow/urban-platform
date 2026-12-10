@@ -1081,8 +1081,8 @@ msgstr "Afficher les événements passés"
 
 #: publications/templates/publications/components/publication_results.html:72
 #: publications/tests/test_models.py:271
-msgid "All urban planning"
-msgstr "Tout l'urbanisme"
+msgid "All projects"
+msgstr "Tous les projets"
 
 #: publications/templates/publications/components/publication_results.html:94
 msgid "No publications found"

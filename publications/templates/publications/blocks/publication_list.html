@@ -1,5 +1,12 @@
 {% load i18n %}
-<section class="home-section home-section--plain no-page-style" aria-labelledby="publication-list-title">
+<section
+    class="home-section home-section--plain no-page-style"
+    {% if value.title %}
+        aria-labelledby="publication-list-title"
+    {% else %}
+        aria-label="{% firstof value.label _("Publications") %}"
+    {% endif %}
+>
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
         {% if is_block_preview %}
             {% include "home/blocks/_header.html" with label=value.label title=value.title heading_id="publication-list-title" %}
@@ -9,12 +16,14 @@
             <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end mb-0 gap-4">
                 <div>
                     <p class="section-label mb-1.5">{% firstof value.label _("Publications") %}</p>
-                    <h2
-                        id="publication-list-title"
-                        class="font-display font-black uppercase text-display-sm leading-tight"
-                    >
-                        {% firstof value.title _("Latest Publications") %}
-                    </h2>
+                    {% if value.title %}
+                        <h2
+                            id="publication-list-title"
+                            class="font-display font-black uppercase text-display-sm leading-tight"
+                        >
+                            {{ value.title }}
+                        </h2>
+                    {% endif %}
                 </div>
                 {% trans 'Search publications' as aria_label %}
                 {% trans "Search for a publication..." as placeholder %}
