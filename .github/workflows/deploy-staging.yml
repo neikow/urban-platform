@@ -1,5 +1,14 @@
 name: Deploy Staging
 
+# Builds and pushes both images on every merge to main:
+#   :latest           staging (neikow/infra, stacks/abaddon/urba7marseille-staging) follows it:
+#                     Komodo redeploys when its digest changes.
+#   :main-<run>       production (neikow/infra, stacks/urba7/urba7marseille-production) is
+#                     pinned to one of these; Renovate opens a PR there for each new build, and
+#                     merging that PR deploys it. The run number only grows, so Renovate can
+#                     order the tags; never delete or rewrite them.
+#   :sha-<commit>     which commit an image was built from.
+
 on:
   push:
     branches:
@@ -64,7 +73,10 @@ jobs:
         with:
           context: .
           push: true
-          tags: ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE }}:latest
+          tags: |
+            ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE }}:latest
+            ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE }}:main-${{ github.run_number }}
+            ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE }}:sha-${{ github.sha }}
           build-args: |
             SENTRY_RELEASE=${{ github.sha }}
 
@@ -73,16 +85,7 @@ jobs:
         with:
           context: ./nginx
           push: true
-          tags: ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE }}-nginx:latest
-
-  deploy:
-    name: Trigger Portainer Deployment (staging)
-    runs-on: ubuntu-latest
-    needs: build-and-push
-    environment: staging
-
-    steps:
-      - name: Trigger Portainer webhook
-        run: |
-          curl --silent --show-error --fail \
-            -X POST "${{ secrets.DEPLOYMENT_WEBHOOK }}"
+          tags: |
+            ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE }}-nginx:latest
+            ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE }}-nginx:main-${{ github.run_number }}
+            ${{ env.DOCKER_REGISTRY }}/${{ env.DOCKER_IMAGE }}-nginx:sha-${{ github.sha }}
