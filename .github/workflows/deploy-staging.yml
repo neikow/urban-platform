@@ -3,11 +3,9 @@ name: Deploy Staging
 # Builds and pushes both images on every merge to main:
 #   :latest           staging (neikow/infra, stacks/abaddon/urba7marseille-staging) follows it:
 #                     Komodo redeploys when its digest changes.
-#   :main-<run>       production (neikow/infra, stacks/urba7/urba7marseille-production) is
-#                     pinned to one of these; Renovate opens a PR there for each new build, and
-#                     merging that PR deploys it. The run number only grows, so Renovate can
-#                     order the tags; never delete or rewrite them.
-#   :sha-<commit>     which commit an image was built from.
+#   :main-<run>       one tag per build; "Release Production" (release-production.yml) can
+#                     promote any of them to production. Never delete or rewrite them.
+#   :sha-<commit>     which commit an image was built from (also a valid release source).
 
 on:
   push:
