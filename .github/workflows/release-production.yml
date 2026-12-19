@@ -1,0 +1,67 @@
+name: Release Production
+
+# Manual: promotes a build that staging has run to production (urba7marseille.fr), without
+# rebuilding. Copies both images (web, nginx) from urban-platform-staging to urban-platform:
+#   :latest          production follows it (neikow/infra, stacks/urba7/urba7marseille-production):
+#                    Komodo redeploys within minutes of this workflow moving it.
+#   :release-<run>   one tag per release, for the record.
+# Source: `latest` (what staging runs now) or an older `main-<run>` / `sha-<commit>` from
+# deploy-staging.yml. Rolling back is running this again with an older source.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Staging tag to release: latest, main-<run> or sha-<commit>"
+        required: true
+        default: latest
+
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  STAGING: neikow/urban-platform-staging
+  PRODUCTION: neikow/urban-platform
+
+jobs:
+  release:
+    name: Promote staging image to production
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Check the source tag
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          [[ "$SOURCE" =~ ^(latest|main-[0-9]+|sha-[0-9a-f]{40})$ ]] || {
+            echo "::error::source must be latest, main-<run> or sha-<commit> (got '$SOURCE')"; exit 1; }
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Resolve both digests first, so a staging build landing mid-run can't mix versions.
+      - name: Copy both images
+        env:
+          SOURCE: ${{ inputs.source }}
+          RUN: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          for suffix in "" "-nginx"; do
+            src="$REGISTRY/$STAGING$suffix"
+            dst="$REGISTRY/$PRODUCTION$suffix"
+            digest=$(docker buildx imagetools inspect "$src:$SOURCE" --format '{{json .Manifest}}' | jq -r .digest)
+            docker buildx imagetools create -t "$dst:latest" -t "$dst:release-$RUN" "$src@$digest"
+            echo "- \`${PRODUCTION}${suffix}:latest\` ← \`${STAGING}${suffix}:$SOURCE\` (\`$digest\`)" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Komodo redeploys urba7marseille-production within a few minutes." >> "$GITHUB_STEP_SUMMARY"
