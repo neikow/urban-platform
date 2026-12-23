@@ -38,7 +38,7 @@
 | core/emails/backend.py                                         |       30 |        1 |       16 |        4 |     89.13% |21-\>25, 23-\>22, 26, 38-\>36 |
 | core/emails/services.py                                        |       50 |        3 |        4 |        1 |     92.59% |27, 79, 118 |
 | core/emails/tasks.py                                           |      110 |       22 |        8 |        2 |     79.66% |44-48, 81-85, 95, 117-121, 164, 188-192 |
-| core/emails/tokens.py                                          |       46 |        3 |        6 |        1 |     92.31% | 58, 61-62 |
+| core/emails/tokens.py                                          |       57 |        5 |        8 |        1 |     90.77% |44-45, 79, 82-83 |
 | core/geocoding.py                                              |       64 |        2 |       10 |        2 |     94.59% |   66, 109 |
 | core/helloasso.py                                              |       69 |        5 |        4 |        0 |     93.15% |59-60, 63-65 |
 | core/management/\_\_init\_\_.py                                |        0 |        0 |        0 |        0 |    100.00% |           |
@@ -92,7 +92,7 @@
 | core/views/content\_transfer.py                                |       89 |        5 |        8 |        3 |     91.75% |54, 89, 138, 141-142 |
 | core/views/data\_export.py                                     |       28 |        0 |        2 |        0 |    100.00% |           |
 | core/views/docs.py                                             |       33 |       20 |       10 |        0 |     30.23% |16-17, 20-23, 26-46 |
-| core/views/email\_verify.py                                    |       44 |        0 |       10 |        0 |    100.00% |           |
+| core/views/email\_verify.py                                    |       37 |        0 |        8 |        0 |    100.00% |           |
 | core/views/health.py                                           |        8 |        0 |        0 |        0 |    100.00% |           |
 | core/views/login.py                                            |       39 |        0 |       12 |        0 |    100.00% |           |
 | core/views/logout.py                                           |        8 |        0 |        0 |        0 |    100.00% |           |
@@ -187,7 +187,7 @@
 | publications/views/vote\_stats.py                              |       61 |        0 |        8 |        0 |    100.00% |           |
 | publications/wagtail\_hooks.py                                 |       52 |        6 |        4 |        0 |     85.71% |78-80, 86, 94, 103 |
 | publications/widgets.py                                        |       32 |        0 |        2 |        0 |    100.00% |           |
-| **TOTAL**                                                      | **7040** |  **671** | **1212** |  **158** | **88.28%** |           |
+| **TOTAL**                                                      | **7044** |  **673** | **1212** |  **158** | **88.26%** |           |
 
 
 ## Setup coverage badge
