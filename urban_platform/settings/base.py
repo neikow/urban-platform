@@ -215,6 +215,10 @@ WAGTAILADMIN_BASE_URL = os.environ.get("BASE_URL", "http://localhost:8000")
 
 # Disable Wagtail's default password reset functionality
 WAGTAIL_PASSWORD_RESET_ENABLED = False
+
+# Staff change their address on the site's profile page, like everyone: Wagtail's
+# account page asks for no password and leaves the new address marked as verified.
+WAGTAIL_EMAIL_MANAGEMENT_ENABLED = False
 # Allowed file extensions for documents in the document library.
 # This can be omitted to allow all files, but note that this may present a security risk
 # if untrusted users are allowed to upload files -

@@ -6,6 +6,7 @@ from django.test import override_settings
 from django.utils import timezone
 
 from core.emails.tasks import (
+    send_email_change_notice,
     send_verification_email,
     send_password_reset_email,
     anonymize_old_email_events,
@@ -190,3 +191,23 @@ class TestAnonymizeOldEmailEvents:
         assert count == 1
         event.refresh_from_db()
         assert event.user is None
+
+
+@pytest.mark.django_db
+class TestSendEmailChangeNotice:
+    @patch("core.emails.tasks.get_email_service")
+    def test_is_sent_to_the_former_address(self, mock_get_service, user):
+        send_email = mock_get_service.return_value.send_email
+        send_email.return_value = True
+
+        assert send_email_change_notice(user.pk, "former@example.com") is True
+
+        sent = send_email.call_args.kwargs
+        assert sent["to_email"] == "former@example.com"
+        assert "Votre adresse email a été modifiée" in sent["subject"]
+        # The new address is not disclosed to whoever reads the former one.
+        assert user.email not in sent["html_content"]
+        event = EmailEvent.objects.get(user=user)
+        assert event.event_type == EmailEventType.EMAIL_CHANGE
+        assert event.status == EmailEventStatus.SENT
+        assert event.recipient_email == "former@example.com"
