@@ -12,21 +12,42 @@ if TYPE_CHECKING:
 VERIFICATION_SALT = "email-verification"
 PASSWORD_RESET_SALT = "password-reset"  # nosec B105
 _PASSWORD_MARKER_SALT = "core.emails.tokens.password-reset-marker"  # nosec B105
+_EMAIL_MARKER_SALT = "core.emails.tokens.verification-marker"
 
 
-def generate_verification_token(user_uuid: UUID) -> str:
+def _email_marker(user: "User") -> str:
+    """A fingerprint of the address the link is sent to, without showing it in the URL."""
+    return salted_hmac(_EMAIL_MARKER_SALT, user.email).hexdigest()[:32]
+
+
+def generate_verification_token(user: "User") -> str:
     signer = TimestampSigner(salt=VERIFICATION_SALT)
-    return signer.sign(str(user_uuid))
+    return signer.sign(f"{user.uuid}:{_email_marker(user)}")
 
 
-def verify_verification_token(token: str) -> UUID | None:
+def verify_verification_token(token: str) -> "User | None":
+    """The user whose current address the token was sent to, or None.
+
+    A link proves access to the address it was sent to, and to no other: once
+    the account's address changes, it is rejected.
+    """
     signer = TimestampSigner(salt=VERIFICATION_SALT)
     max_age = getattr(settings, "EMAIL_VERIFICATION_TOKEN_EXPIRY", 86400)
     try:
-        user_uuid_str = signer.unsign(token, max_age=max_age)
-        return UUID(user_uuid_str)
-    except (BadSignature, SignatureExpired, ValueError):
+        value = signer.unsign(token, max_age=max_age)
+    except (BadSignature, SignatureExpired):
         return None
+
+    user_uuid_str, _separator, marker = value.partition(":")
+    try:
+        user_uuid = UUID(user_uuid_str)
+    except ValueError:
+        return None
+
+    user = get_user_model().objects.filter(uuid=user_uuid).first()
+    if user is None or not constant_time_compare(marker, _email_marker(user)):
+        return None
+    return user
 
 
 def _password_marker(user: "User") -> str:

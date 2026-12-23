@@ -170,6 +170,25 @@ class ProfileEditViewTests(TestCase):
 
         mock_send_verification_email.assert_called_once_with(self.user.pk)  # type: ignore[attr-defined]
 
+    @patch("core.views.profile_edit.send_verification_email.delay")
+    def test_verification_email_is_queued_once_the_address_is_saved(self, delay) -> None:
+        self.client.force_login(self.user)
+        addresses = []
+        delay.side_effect = lambda pk: addresses.append(User.objects.get(pk=pk).email)
+
+        self.client.post(
+            self.profile_edit_url,
+            {
+                "email": "mynewemail@example.com",
+                "first_name": self.user.first_name,
+                "last_name": self.user.last_name,
+                "postal_code": self.user.postal_code,
+                "email_password": "Password123",
+            },
+        )
+
+        self.assertEqual(addresses, ["mynewemail@example.com"])
+
 
 class PasswordChangeViewTests(TestCase):
     def setUp(self) -> None:

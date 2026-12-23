@@ -229,7 +229,6 @@ class ProfileEditView(LoginRequiredMixin, FormView):
 
         if email_changed:
             user.is_verified = False
-            send_verification_email.delay(user.pk)  # type: ignore[attr-defined]
             messages.warning(
                 self.request,
                 "Votre email a été modifié. Vous devrez le vérifier à nouveau.",
@@ -237,6 +236,8 @@ class ProfileEditView(LoginRequiredMixin, FormView):
 
         user.save()
         if email_changed:
+            # Once saved: the task reads the new address from the database.
+            send_verification_email.delay(user.pk)  # type: ignore[attr-defined]
             audit(user, "core.auth.email_change", user=user, old=old_email, new=user.email)
 
         messages.success(self.request, "Votre profil a été mis à jour avec succès.")

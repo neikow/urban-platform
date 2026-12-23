@@ -1,5 +1,6 @@
+from unittest.mock import patch
+
 import pytest
-import uuid
 from django.contrib.auth import get_user_model
 from django.test import Client
 from django.urls import reverse
@@ -30,7 +31,7 @@ def client():
 @pytest.mark.django_db
 class TestEmailVerifyView:
     def test_valid_token_verifies_user(self, client, user):
-        token = generate_verification_token(user.uuid)
+        token = generate_verification_token(user)
 
         response = client.get(reverse("email_verify", kwargs={"token": token}))
 
@@ -53,14 +54,39 @@ class TestEmailVerifyView:
         user.is_verified = True
         user.save()
 
-        token = generate_verification_token(user.uuid)
+        token = generate_verification_token(user)
         response = client.get(reverse("email_verify", kwargs={"token": token}))
 
         assert response.status_code == 302
         assert response.url == reverse("email_verify_success")
 
-    def test_nonexistent_user_redirects_to_error(self, client, db):
-        token = generate_verification_token(uuid.uuid4())
+    def test_link_sent_to_the_former_address_does_not_verify_the_new_one(self, client, user):
+        token = generate_verification_token(user)
+        client.force_login(user)
+        with patch("core.views.profile_edit.send_verification_email"):
+            client.post(
+                reverse("profile_edit"),
+                {
+                    "email": "someone.else@example.com",
+                    "first_name": "Verify",
+                    "last_name": "View",
+                    "postal_code": "13007",
+                    # Asked for when the address changes.
+                    "email_password": "testpass123",
+                },
+            )
+        user.refresh_from_db()
+        assert user.email == "someone.else@example.com"
+
+        response = client.get(reverse("email_verify", kwargs={"token": token}))
+
+        assert response.url == reverse("email_verify_error")
+        user.refresh_from_db()
+        assert user.is_verified is False
+
+    def test_nonexistent_user_redirects_to_error(self, client, user):
+        token = generate_verification_token(user)
+        user.delete()
         response = client.get(reverse("email_verify", kwargs={"token": token}))
 
         assert response.status_code == 302

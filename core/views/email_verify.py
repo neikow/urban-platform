@@ -17,19 +17,13 @@ User = get_user_model()
 
 class EmailVerifyView(View):
     def get(self, request: HttpRequest, token: str) -> HttpResponse:
-        user_uuid = verify_verification_token(token)
+        user = verify_verification_token(token)
 
-        if user_uuid is None:
+        # Filtered on the address too, in case it changes in the meantime.
+        if user is None or not User.objects.filter(pk=user.pk, email=user.email).update(
+            is_verified=True
+        ):
             return redirect("email_verify_error")
-
-        try:
-            user = User.objects.get(uuid=user_uuid)
-        except User.DoesNotExist:
-            return redirect("email_verify_error")
-
-        if not user.is_verified:
-            user.is_verified = True
-            user.save(update_fields=["is_verified"])
 
         return redirect("email_verify_success")
 
