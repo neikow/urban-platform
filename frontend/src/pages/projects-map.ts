@@ -8,6 +8,7 @@ import {
   type ProjectFeature,
   type ProjectProperties,
   projectLayer,
+  textContent,
 } from "../lib/map";
 
 function popupContent(project: ProjectProperties, messages: DOMStringMap): HTMLElement {
@@ -71,7 +72,7 @@ onReady(() => {
         minWidth: 260,
         maxWidth: 300,
       })
-      .bindTooltip(feature.properties.title, { className: "map-tooltip", direction: "top" })
+      .bindTooltip(textContent(feature.properties.title), { className: "map-tooltip", direction: "top" })
       .addTo(map);
   }
 

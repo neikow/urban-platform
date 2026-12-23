@@ -8,7 +8,7 @@ from django.views.generic.edit import FormView
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from django.contrib import messages
-from core.emails.tasks import send_verification_email
+from core.emails.tasks import send_email_change_notice, send_verification_email
 
 from core.associations import attach_association, set_address
 from core.audit import audit
@@ -31,6 +31,12 @@ from core.models import User
 class ProfileUpdateForm(AddressFieldMixin, forms.Form):
     email = forms.EmailField(
         required=True, label="Email", widget=DaisyEmailInput(placeholder="jean.dupont@email.fr")
+    )
+    email_password = forms.CharField(
+        required=False,
+        label="Mot de passe actuel",
+        widget=DaisyPasswordInput("••••••••"),
+        help_text="Nécessaire seulement pour changer d'adresse email.",
     )
     first_name = forms.CharField(
         required=True, label="Prénom", widget=DaisyTextInput(placeholder="Jean")
@@ -126,6 +132,21 @@ class ProfileUpdateForm(AddressFieldMixin, forms.Form):
 
         return email
 
+    def clean(self) -> dict[str, Any] | None:
+        """Changing the address, which can reset the password, takes the current password."""
+        cleaned_data = super().clean() or {}
+        email = cleaned_data.get("email")
+        if email and email != self.user.email:
+            password = cleaned_data.get("email_password")
+            if not password:
+                self.add_error(
+                    "email_password",
+                    "Saisissez votre mot de passe actuel pour changer d'adresse email.",
+                )
+            elif not self.user.check_password(password):
+                self.add_error("email_password", "Le mot de passe actuel est incorrect.")
+        return cleaned_data
+
     def clean_postal_code(self) -> str:
         postal_code = str(self.cleaned_data.get("postal_code"))
         if not postal_code:
@@ -209,6 +230,7 @@ class ProfileEditView(LoginRequiredMixin, FormView):
 
         email_changed = form.cleaned_data["email"] != user.email
         old_email = user.email
+        was_verified = user.is_verified
 
         user.email = form.cleaned_data["email"]
         user.first_name = form.cleaned_data["first_name"]
@@ -239,6 +261,9 @@ class ProfileEditView(LoginRequiredMixin, FormView):
             # Once saved: the task reads the new address from the database.
             send_verification_email.delay(user.pk)  # type: ignore[attr-defined]
             audit(user, "core.auth.email_change", user=user, old=old_email, new=user.email)
+            # Only to an address known to be theirs.
+            if was_verified:
+                send_email_change_notice.delay(user.pk, old_email)  # type: ignore[attr-defined]
 
         messages.success(self.request, "Votre profil a été mis à jour avec succès.")
         return super().form_valid(form)

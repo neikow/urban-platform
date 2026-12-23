@@ -2,7 +2,7 @@
 // until the map is opened. Styles: dist/map.css, listed in the widget media.
 import L from "leaflet";
 
-import { addBoundary, createMap, type MapConfig } from "./map";
+import { addBoundary, createMap, type MapConfig, textContent } from "./map";
 
 export interface AssociationShape {
   id: number;
@@ -39,7 +39,7 @@ export class AssociationMap {
       }
       if (!group.getLayers().length) continue;
       group
-        .bindTooltip(shape.name, { className: "map-tooltip", direction: "top", sticky: true })
+        .bindTooltip(textContent(shape.name), { className: "map-tooltip", direction: "top", sticky: true })
         .on("click", () => onPick(id))
         .addTo(this.map);
       this.groups.set(id, group);
