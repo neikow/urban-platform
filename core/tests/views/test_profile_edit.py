@@ -1,3 +1,4 @@
+import pytest
 from unittest.mock import patch
 
 from django.test import TestCase, Client
@@ -19,6 +20,46 @@ class ProfileEditViewTests(TestCase):
             postal_code="13001",
         )
         self.profile_edit_url = reverse("profile_edit")
+
+    def change_email(self, **extra: str):
+        self.client.force_login(self.user)
+        data = {
+            "email": "mynewemail@example.com",
+            "first_name": self.user.first_name,
+            "last_name": self.user.last_name,
+            "postal_code": self.user.postal_code,
+            **extra,
+        }
+        return self.client.post(self.profile_edit_url, data)
+
+    def test_email_change_requires_the_current_password(self) -> None:
+        for extra, message in (
+            ({}, "Saisissez votre mot de passe actuel pour changer d'adresse email."),
+            ({"email_password": "WrongPassword1"}, "Le mot de passe actuel est incorrect."),
+        ):
+            with self.subTest(extra=extra):
+                response = self.change_email(**extra)
+
+                self.assertFormError(response.context["form"], "email_password", message)
+                self.user.refresh_from_db()
+                self.assertEqual(self.user.email, "testuser@example.com")
+
+    @patch("core.views.profile_edit.send_verification_email.delay")
+    @patch("core.views.profile_edit.send_email_change_notice.delay")
+    def test_email_change_tells_the_former_address(self, notice, _verification) -> None:
+        self.user.is_verified = True
+        self.user.save()
+
+        self.change_email(email_password="Password123")
+
+        notice.assert_called_once_with(self.user.pk, "testuser@example.com")
+
+    @patch("core.views.profile_edit.send_verification_email.delay")
+    @patch("core.views.profile_edit.send_email_change_notice.delay")
+    def test_an_unverified_former_address_is_not_told(self, notice, _verification) -> None:
+        self.change_email(email_password="Password123")
+
+        notice.assert_not_called()
 
     def test_profile_edit_unauthenticated_redirects(self) -> None:
         response = self.client.get(self.profile_edit_url)
@@ -50,6 +91,7 @@ class ProfileEditViewTests(TestCase):
 
         data = {
             "email": "newemail@example.com",
+            "email_password": "Password123",
             "first_name": "NewFirst",
             "last_name": "NewLast",
             "postal_code": "13002",
@@ -77,6 +119,7 @@ class ProfileEditViewTests(TestCase):
 
         data = {
             "email": "newemail@example.com",
+            "email_password": "Password123",
             "first_name": self.user.first_name,
             "last_name": self.user.last_name,
             "postal_code": self.user.postal_code,
@@ -157,6 +200,7 @@ class ProfileEditViewTests(TestCase):
 
         data = {
             "email": "mynewemail@example.com",
+            "email_password": "Password123",
             "first_name": self.user.first_name,
             "last_name": self.user.last_name,
             "postal_code": self.user.postal_code,
@@ -169,6 +213,25 @@ class ProfileEditViewTests(TestCase):
         self.assertFalse(self.user.is_verified)
 
         mock_send_verification_email.assert_called_once_with(self.user.pk)  # type: ignore[attr-defined]
+
+    @patch("core.views.profile_edit.send_verification_email.delay")
+    def test_verification_email_is_queued_once_the_address_is_saved(self, delay) -> None:
+        self.client.force_login(self.user)
+        addresses = []
+        delay.side_effect = lambda pk: addresses.append(User.objects.get(pk=pk).email)
+
+        self.client.post(
+            self.profile_edit_url,
+            {
+                "email": "mynewemail@example.com",
+                "first_name": self.user.first_name,
+                "last_name": self.user.last_name,
+                "postal_code": self.user.postal_code,
+                "email_password": "Password123",
+            },
+        )
+
+        self.assertEqual(addresses, ["mynewemail@example.com"])
 
 
 class PasswordChangeViewTests(TestCase):
@@ -263,3 +326,19 @@ class PasswordChangeViewTests(TestCase):
             "new_password",
             "Le mot de passe doit contenir au moins 8 caractères, une lettre majuscule et un chiffre.",
         )
+
+
+@pytest.mark.django_db
+def test_wagtail_account_page_does_not_change_the_address(client) -> None:
+    admin = User.objects.create_superuser(
+        email="staff@example.com", password="Password123", first_name="Ada", last_name="Min"
+    )
+    client.force_login(admin)
+    url = reverse("wagtailadmin_account")
+
+    assert 'name="name_email-first_name"' in (page := client.get(url).content.decode())
+    assert 'name="name_email-email"' not in page
+
+    client.post(url, {"name_email-email": "other@example.com", "name_email-first_name": "Ada"})
+    admin.refresh_from_db()
+    assert admin.email == "staff@example.com"

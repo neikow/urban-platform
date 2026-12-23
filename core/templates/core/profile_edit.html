@@ -70,6 +70,7 @@
                     <form method="post" action="{% url 'profile_edit' %}" class="space-y-4">
                         {% csrf_token %}
                         {% include "components/forms/form_field.html" with field=form.email %}
+                        {% include "components/forms/password_field.html" with field=form.email_password %}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {% include "components/forms/form_field.html" with field=form.first_name %}
                             {% include "components/forms/form_field.html" with field=form.last_name %}
