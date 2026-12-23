@@ -102,6 +102,18 @@ export async function addBoundary(map: L.Map, url: string): Promise<Boundary | n
   }
 }
 
+/**
+ * Content for `bindTooltip` showing the text as is. Leaflet inserts strings as
+ * HTML, so text written by people (titles, names) must not be passed directly.
+ */
+export function textContent(text: string): () => HTMLElement {
+  return () => {
+    const element = document.createElement("span");
+    element.textContent = text;
+    return element;
+  };
+}
+
 /** Points become circle markers (no image assets) and areas polygons, styled by class. */
 export function projectLayer(feature: ProjectFeature | GeoJSON.Geometry, className: string): L.GeoJSON {
   return L.geoJSON(feature, {

@@ -6,7 +6,7 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
 import { attachAddressAutocomplete } from "../lib/address-autocomplete";
-import { addBoundary, createMap, fitTo, type MapConfig } from "../lib/map";
+import { addBoundary, createMap, fitTo, type MapConfig, textContent } from "../lib/map";
 
 // Leaflet styles come from dist/map.css, listed in the widget media.
 
@@ -107,7 +107,7 @@ class GeoJSONMapInput extends HTMLElement {
       style: { className: "map-reference" },
       onEachFeature: (feature, layer) => {
         const name = (feature.properties as { name?: string } | null)?.name;
-        if (name) layer.bindTooltip(name, { sticky: true });
+        if (name) layer.bindTooltip(textContent(name), { sticky: true });
       },
     } as L.GeoJSONOptions).addTo(map);
   }
