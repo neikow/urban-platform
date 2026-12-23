@@ -1,0 +1,27 @@
+{% extends "emails/notifications/base.html" %}
+
+{% load i18n %}
+
+{% block content %}
+    <h1>{% trans "Your email address was changed" %}</h1>
+    <p>
+        {% blocktrans trimmed %}
+            Your account on {{ site_name }} now uses another email address. This one can no longer be used to log in.
+        {% endblocktrans %}
+    </p>
+    <p>
+        {% blocktrans trimmed %}
+            If you did not make this change, someone else may have access to your account: contact the site's team as
+            soon as possible.
+        {% endblocktrans %}
+    </p>
+    <a class="button" href="{{ site_url }}">{% trans "Go to the website" %}</a>
+{% endblock %}
+
+{% block footer %}
+    <p>
+        {% blocktrans trimmed %}
+            You receive this email because your account on {{ site_name }} used this address.
+        {% endblocktrans %}
+    </p>
+{% endblock footer %}
