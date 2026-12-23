@@ -82,7 +82,7 @@
 | core/templatetags/social\_meta.py                              |       28 |        0 |        8 |        1 |     97.22% |   50-\>52 |
 | core/templatetags/structured\_data.py                          |      111 |        4 |       40 |        8 |     92.05% |30-31, 90-\>93, 100, 152-\>155, 160-\>163, 164-\>167, 171-\>187, 179-\>185, 198 |
 | core/toc.py                                                    |       41 |        1 |       22 |        1 |     96.83% |        52 |
-| core/utils.py                                                  |        6 |        0 |        2 |        0 |    100.00% |           |
+| core/utils.py                                                  |       13 |        0 |        4 |        0 |    100.00% |           |
 | core/views/\_\_init\_\_.py                                     |        0 |        0 |        0 |        0 |    100.00% |           |
 | core/views/account\_delete.py                                  |       47 |        1 |        6 |        1 |     96.23% |        39 |
 | core/views/address\_search.py                                  |       40 |        3 |        8 |        3 |     87.50% |13, 36, 63 |
@@ -187,7 +187,7 @@
 | publications/views/vote\_stats.py                              |       61 |        0 |        8 |        0 |    100.00% |           |
 | publications/wagtail\_hooks.py                                 |       52 |        6 |        4 |        0 |     85.71% |78-80, 86, 94, 103 |
 | publications/widgets.py                                        |       32 |        0 |        2 |        0 |    100.00% |           |
-| **TOTAL**                                                      | **7033** |  **671** | **1210** |  **158** | **88.27%** |           |
+| **TOTAL**                                                      | **7040** |  **671** | **1212** |  **158** | **88.28%** |           |
 
 
 ## Setup coverage badge
