@@ -109,6 +109,10 @@ AUTHENTICATION_BACKENDS = [
     "core.auth_backends.RolePermissionsBackend",
 ]
 
+# Rate limits count by visitor: REMOTE_ADDR is the reverse proxy's address, the
+# same for everyone.
+RATELIMIT_IP_META_KEY = "core.utils.ratelimit_ip"
+
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases

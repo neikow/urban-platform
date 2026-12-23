@@ -84,3 +84,18 @@ def test_register_throttled_after_limit(client: Client, locmem_ratelimit):
     # Apostrophe is HTML-escaped in the rendered template, so match the
     # ASCII-only prefix.
     assert b"Trop de tentatives" in blocked.content
+
+
+@pytest.mark.django_db
+def test_visitors_behind_the_proxy_are_limited_separately(locmem_ratelimit):
+    from django.urls import reverse
+
+    def log_in(forwarded_for: str) -> int:
+        proxied = Client(REMOTE_ADDR="172.18.0.5", HTTP_X_FORWARDED_FOR=forwarded_for)
+        payload = {"modal-email": "nobody@example.com", "modal-password": "WrongPass123"}
+        return proxied.post(reverse("login"), data=payload).status_code
+
+    assert [log_in("8.8.8.8, 172.18.0.2") for _ in range(6)] == [400] * 5 + [429]
+    # Another visitor is not affected, and a made-up address does not help the first.
+    assert log_in("1.1.1.1, 172.18.0.2") == 400
+    assert log_in("9.9.9.9, 8.8.8.8, 172.18.0.2") == 429
