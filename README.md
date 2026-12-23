@@ -37,7 +37,7 @@
 | core/emails/\_\_init\_\_.py                                    |        0 |        0 |        0 |        0 |    100.00% |           |
 | core/emails/backend.py                                         |       30 |        1 |       16 |        4 |     89.13% |21-\>25, 23-\>22, 26, 38-\>36 |
 | core/emails/services.py                                        |       50 |        3 |        4 |        1 |     92.59% |27, 79, 118 |
-| core/emails/tasks.py                                           |       89 |       16 |        6 |        1 |     82.11% |44-48, 81-85, 124, 148-152 |
+| core/emails/tasks.py                                           |      110 |       22 |        8 |        2 |     79.66% |44-48, 81-85, 95, 117-121, 164, 188-192 |
 | core/emails/tokens.py                                          |       46 |        3 |        6 |        1 |     92.31% | 58, 61-62 |
 | core/geocoding.py                                              |       64 |        2 |       10 |        2 |     94.59% |   66, 109 |
 | core/helloasso.py                                              |       69 |        5 |        4 |        0 |     93.15% |59-60, 63-65 |
@@ -54,7 +54,7 @@
 | core/models/city\_district.py                                  |       10 |        0 |        0 |        0 |    100.00% |           |
 | core/models/city\_neighborhood.py                              |       15 |        2 |        0 |        0 |     86.67% |    18, 22 |
 | core/models/content\_transfer.py                               |       49 |        1 |        0 |        0 |     97.96% |        89 |
-| core/models/email\_event.py                                    |       31 |        0 |        0 |        0 |    100.00% |           |
+| core/models/email\_event.py                                    |       32 |        0 |        0 |        0 |    100.00% |           |
 | core/models/feature\_flags.py                                  |       18 |        0 |        4 |        0 |    100.00% |           |
 | core/models/membership.py                                      |       57 |        0 |        4 |        0 |    100.00% |           |
 | core/models/membership\_payment.py                             |       27 |        0 |        0 |        0 |    100.00% |           |
@@ -101,7 +101,7 @@
 | core/views/notifications.py                                    |       32 |        1 |        6 |        1 |     94.74% |        35 |
 | core/views/page\_templates.py                                  |       39 |        1 |        6 |        1 |     95.56% |        61 |
 | core/views/password\_reset.py                                  |       81 |        4 |       12 |        3 |     92.47% |77, 90, 113-114, 119-\>127 |
-| core/views/profile\_edit.py                                    |      145 |        6 |       32 |        6 |     93.22% |122, 132, 136, 165, 175, 182 |
+| core/views/profile\_edit.py                                    |      159 |        6 |       40 |        6 |     93.97% |128, 153, 157, 186, 196, 203 |
 | core/views/register.py                                         |      108 |        7 |       26 |        7 |     89.55% |105, 118, 124, 131, 133, 135, 212 |
 | core/views/tasks.py                                            |       50 |        0 |        6 |        0 |    100.00% |           |
 | core/wagtail\_forms.py                                         |       52 |        2 |       12 |        4 |     90.62% |31-\>exit, 39, 59, 71-\>76 |
@@ -187,7 +187,7 @@
 | publications/views/vote\_stats.py                              |       61 |        0 |        8 |        0 |    100.00% |           |
 | publications/wagtail\_hooks.py                                 |       52 |        6 |        4 |        0 |     85.71% |78-80, 86, 94, 103 |
 | publications/widgets.py                                        |       32 |        0 |        2 |        0 |    100.00% |           |
-| **TOTAL**                                                      | **6997** |  **665** | **1200** |  **157** | **88.29%** |           |
+| **TOTAL**                                                      | **7033** |  **671** | **1210** |  **158** | **88.27%** |           |
 
 
 ## Setup coverage badge
