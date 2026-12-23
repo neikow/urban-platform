@@ -85,6 +85,46 @@ def send_password_reset_email(self: Task, user_id: int) -> bool:
         raise self.retry(exc=e, countdown=60)
 
 
+@shared_task(bind=True, max_retries=3)
+def send_email_change_notice(self: Task, user_id: int, old_email: str) -> bool:
+    """Tell the former address that the account now uses another one."""
+    from django.template.loader import render_to_string
+
+    user = User.objects.filter(pk=user_id, is_active=True).first()
+    if user is None:
+        return False
+    base_url = getattr(settings, "WAGTAILADMIN_BASE_URL", "http://localhost:8000").rstrip("/")
+    subject = f"Votre adresse email a été modifiée - {settings.WEBSITE_NAME}"
+    html = render_to_string(
+        "emails/email_changed.html",
+        {
+            "user": user,
+            "subject": subject,
+            "site_name": settings.WEBSITE_NAME,
+            "site_url": f"{base_url}/",
+        },
+    )
+    event = EmailEvent.objects.create(
+        user=user,
+        event_type=EmailEventType.EMAIL_CHANGE,
+        status=EmailEventStatus.PENDING,
+        recipient_email=old_email,
+    )
+    try:
+        sent = get_email_service().send_email(
+            to_email=old_email, to_name=user.get_full_name(), subject=subject, html_content=html
+        )
+    except FailedToSendEmail as error:
+        event.status = EmailEventStatus.FAILED
+        event.error_message = str(error)
+        event.save()
+        raise self.retry(exc=error, countdown=60)
+    event.status = EmailEventStatus.SENT if sent else EmailEventStatus.FAILED
+    event.sent_at = timezone.now() if sent else None
+    event.save()
+    return sent
+
+
 @shared_task
 def anonymize_old_email_events() -> int:
     days = getattr(settings, "EMAIL_EVENT_ANONYMIZE_DAYS", 30)

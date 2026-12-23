@@ -154,6 +154,7 @@ class TestSecurityEvents:
                 reverse("profile_edit"),
                 {
                     "email": "new@example.com",
+                    "email_password": "Pass12345",
                     "first_name": "First",
                     "last_name": "Last",
                     "postal_code": "13007",
