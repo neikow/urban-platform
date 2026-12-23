@@ -12,6 +12,7 @@ class EmailEventType(models.TextChoices):
     PROJECT_UPDATE = "PROJECT_UPDATE", _("Project update")
     EVENT_REMINDER = "EVENT_REMINDER", _("Event reminder")
     MEMBERSHIP = "MEMBERSHIP", _("Membership")
+    EMAIL_CHANGE = "EMAIL_CHANGE", _("Email address change")
 
 
 class EmailEventStatus(models.TextChoices):

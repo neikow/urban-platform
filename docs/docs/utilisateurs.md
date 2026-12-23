@@ -87,6 +87,7 @@ Pour désactiver un compte sans le supprimer, modifiez l'utilisateur et **décoc
 Depuis leur profil sur le site, les habitants peuvent, sans votre intervention :
 
 - **recevoir à nouveau le lien de confirmation** de leur adresse email (nécessaire pour donner son avis ou proposer une idée) ;
+- **changer d'adresse email** : leur mot de passe actuel est demandé, l'ancienne adresse est prévenue si elle était confirmée, et la nouvelle doit être confirmée ;
 - choisir leurs **notifications par email**, toutes désactivées par défaut : *Résultats des avis*, *Actualités des projets*, *Rappels d'événements*. Chaque email contient un lien de désinscription ;
 - s'abonner ou se désabonner de la **newsletter** ;
 - **Télécharger mes données** : un fichier avec tout ce que le site conserve sur eux (droit d'accès RGPD) ;

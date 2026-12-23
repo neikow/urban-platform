@@ -1,11 +1,12 @@
 import time
-import uuid
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.signing import TimestampSigner
 from django.test import override_settings
 
 from core.emails.tokens import (
+    VERIFICATION_SALT,
     generate_verification_token,
     verify_verification_token,
     generate_password_reset_token,
@@ -25,44 +26,42 @@ def reset_user(db):
     )
 
 
+@pytest.mark.django_db
 class TestVerificationTokens:
-    def test_generate_verification_token_returns_string(self):
-        user_uuid = uuid.uuid4()
-        token = generate_verification_token(user_uuid)
-        assert isinstance(token, str)
-        assert len(token) > 0
+    def test_returns_the_user(self, reset_user):
+        token = generate_verification_token(reset_user)
+        assert verify_verification_token(token) == reset_user
 
-    def test_verify_verification_token_returns_user_uuid(self):
-        user_uuid = uuid.uuid4()
-        token = generate_verification_token(user_uuid)
-        result = verify_verification_token(token)
-        assert result == user_uuid
+    def test_does_not_show_the_address(self, reset_user):
+        assert reset_user.email not in generate_verification_token(reset_user)
 
-    def test_verify_verification_token_invalid_returns_none(self):
-        result = verify_verification_token("invalid-token")
-        assert result is None
+    def test_invalid_returns_none(self):
+        assert verify_verification_token("invalid-token") is None
 
-    def test_verify_verification_token_tampered_returns_none(self):
-        user_uuid = uuid.uuid4()
-        token = generate_verification_token(user_uuid)
-        tampered_token = token[:-5] + "xxxxx"
-        result = verify_verification_token(tampered_token)
-        assert result is None
+    def test_tampered_returns_none(self, reset_user):
+        token = generate_verification_token(reset_user)
+        assert verify_verification_token(token[:-5] + "xxxxx") is None
 
     @override_settings(EMAIL_VERIFICATION_TOKEN_EXPIRY=1)
-    def test_verify_verification_token_expired_returns_none(self):
-        user_uuid = uuid.uuid4()
-        token = generate_verification_token(user_uuid)
+    def test_expired_returns_none(self, reset_user):
+        token = generate_verification_token(reset_user)
         time.sleep(2)
-        result = verify_verification_token(token)
-        assert result is None
+        assert verify_verification_token(token) is None
 
-    def test_different_user_uuids_generate_different_tokens(self):
-        uuid1 = uuid.uuid4()
-        uuid2 = uuid.uuid4()
-        token1 = generate_verification_token(uuid1)
-        token2 = generate_verification_token(uuid2)
-        assert token1 != token2
+    def test_unknown_user_returns_none(self, reset_user):
+        token = generate_verification_token(reset_user)
+        reset_user.delete()
+        assert verify_verification_token(token) is None
+
+    def test_rejected_once_the_address_changes(self, reset_user):
+        token = generate_verification_token(reset_user)
+        reset_user.email = "other@example.com"
+        reset_user.save()
+        assert verify_verification_token(token) is None
+
+    def test_former_format_without_the_address_is_rejected(self, reset_user):
+        token = TimestampSigner(salt=VERIFICATION_SALT).sign(str(reset_user.uuid))
+        assert verify_verification_token(token) is None
 
 
 @pytest.mark.django_db
@@ -113,7 +112,7 @@ class TestPasswordResetTokens:
 @pytest.mark.django_db
 class TestTokenSeparation:
     def test_verification_token_not_valid_for_password_reset(self, reset_user):
-        token = generate_verification_token(reset_user.uuid)
+        token = generate_verification_token(reset_user)
         result = verify_password_reset_token(token)
         assert result is None
 

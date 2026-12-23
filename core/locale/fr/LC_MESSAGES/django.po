@@ -793,6 +793,10 @@ msgstr "Rappel d'événement"
 msgid "Membership"
 msgstr "Adhésion"
 
+#: core/models/email_event.py:15
+msgid "Email address change"
+msgstr "Changement d'adresse email"
+
 #: core/models/email_event.py:18 core/models/membership_payment.py:6
 msgid "Pending"
 msgstr "En attente"
@@ -1920,6 +1924,36 @@ msgstr ""
 "et être inscrit au CIQ (comité d'intérêt de quartier) de votre choix."
 
 #: core/templates/core/membership.html:29 core/templates/core/profile.html:99
+#: core/templates/emails/email_changed.html:6
+msgid "Your email address was changed"
+msgstr "Votre adresse email a été modifiée"
+
+#: core/templates/emails/email_changed.html:8
+#, python-format
+msgid ""
+"Your account on %(site_name)s now uses another email address. This one can no "
+"longer be used to log in."
+msgstr ""
+"Votre compte sur %(site_name)s utilise désormais une autre adresse email. "
+"Celle-ci ne permet plus de se connecter."
+
+#: core/templates/emails/email_changed.html:13
+msgid ""
+"If you did not make this change, someone else may have access to your "
+"account: contact the site's team as soon as possible."
+msgstr ""
+"Si vous n'êtes pas à l'origine de ce changement, quelqu'un d'autre a "
+"peut-être accès à votre compte : contactez l'équipe du site au plus vite."
+
+#: core/templates/emails/email_changed.html:23
+#, python-format
+msgid ""
+"You receive this email because your account on %(site_name)s used this "
+"address."
+msgstr ""
+"Vous recevez cet email car votre compte sur %(site_name)s utilisait cette "
+"adresse."
+
 #: core/templates/emails/membership/base.html:8
 msgid "My membership"
 msgstr "Mon adhésion"
@@ -2210,6 +2244,7 @@ msgstr ""
 msgid "You are registered with the CIQ %(name)s."
 msgstr "Vous êtes inscrit au CIQ %(name)s."
 
+#: core/templates/emails/email_changed.html:18
 #: core/templates/emails/membership/confirmation.html:20
 msgid "Go to the website"
 msgstr "Aller sur le site"
