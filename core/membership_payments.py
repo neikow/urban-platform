@@ -99,6 +99,9 @@ def record_membership(payment_id: int, order_id: int | None) -> bool:
         payment.order_id = order_id
         payment.paid_at = timezone.now()
         if payment.user is not None:
+            # Two payments of the same user must not read the same memberships.
+            User.objects.with_deleted().select_for_update().get(pk=payment.user.pk)
+            postpone_if_covered(payment)
             payment.membership = Membership.objects.create(
                 user=payment.user,
                 association=payment.association,
@@ -118,6 +121,18 @@ def record_membership(payment_id: int, order_id: int | None) -> bool:
                 lambda: send_membership_email.delay(user.pk, "confirmation", context)  # type: ignore[attr-defined]
             )
     return True
+
+
+def postpone_if_covered(payment: MembershipPayment) -> None:
+    """Move the payment's period after the memberships recorded since its checkout started.
+
+    Someone can open two checkouts and pay both: the second one pays for the following year.
+    """
+    assert payment.user is not None
+    starts, ends = membership_period(payment.user.memberships.all(), payment.starts_on)
+    if starts != payment.starts_on:
+        logger.warning("Payment %s postponed to %s: period already covered", payment.pk, starts)
+        payment.starts_on, payment.ends_on = starts, ends
 
 
 def payment_from_notification(body: dict) -> MembershipPayment | None:
