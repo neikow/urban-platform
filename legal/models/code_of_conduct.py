@@ -1,6 +1,6 @@
 from wagtail.admin.panels import FieldPanel
 from wagtail.fields import RichTextField
-from wagtail.models import Page, PanelPlaceholder
+from wagtail.models import Page, PanelPlaceholder, Revision
 
 from legal.permissions import AdministratorsOnlyPageMixin
 from django.utils.translation import gettext_lazy as _
@@ -42,3 +42,9 @@ class CodeOfConductPage(AdministratorsOnlyPageMixin, Page):
     class Meta(Page.Meta):
         verbose_name = _("Code of Conduct Page")
         verbose_name_plural = _("Code of Conduct Pages")
+
+    @property
+    def published_revision(self) -> Revision | None:
+        """The revision visitors read, never a draft saved since."""
+        # The page made by the data migration is live without having been published.
+        return self.live_revision or self.revisions.order_by("-created_at").first()

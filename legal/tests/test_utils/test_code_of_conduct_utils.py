@@ -1,72 +1,91 @@
 from unittest.mock import patch, MagicMock
+
+import pytest
 from django.utils import timezone
+from wagtail.models import Revision
+
+from core.models import User
+from legal.models import CodeOfConductConsent, CodeOfConductPage
+from legal.utils import (
+    create_code_of_conduct_consent_record,
+    get_published_code_of_conduct_revision,
+    has_valid_code_of_conduct_consent,
+    needs_code_of_conduct_consent,
+)
 
 
-class TestHasValidCodeOfConductConsent:
-    @patch("legal.utils.CodeOfConductConsent")
-    def test_returns_false_when_no_consent_exists(self, mock_consent_model):
-        mock_user = MagicMock()
-        mock_consent_model.objects.filter.return_value.order_by.return_value.first.return_value = (
-            None
+@pytest.fixture
+def user(db) -> User:
+    return User.objects.create_user(email="resident@example.com", password="Password123")
+
+
+@pytest.fixture
+def page(db) -> CodeOfConductPage:
+    page = CodeOfConductPage.objects.live().get()
+    return publish(page, "<p>Published</p>")
+
+
+def save_draft(page: CodeOfConductPage, content: str) -> Revision:
+    page.content = content
+    return page.save_revision()
+
+
+def publish(page: CodeOfConductPage, content: str) -> CodeOfConductPage:
+    save_draft(page, content).publish()
+    return CodeOfConductPage.objects.get(pk=page.pk)
+
+
+class TestConsentValidity:
+    def test_without_consent(self, user, page):
+        assert not has_valid_code_of_conduct_consent(user)
+        assert needs_code_of_conduct_consent(user)
+
+    def test_a_draft_keeps_consents_valid(self, user, page):
+        create_code_of_conduct_consent_record(user)
+
+        save_draft(page, "<p>Draft</p>")
+
+        assert not needs_code_of_conduct_consent(user)
+
+    def test_publishing_asks_for_a_new_consent(self, user, page):
+        create_code_of_conduct_consent_record(user)
+
+        publish(page, "<p>New version</p>")
+
+        assert needs_code_of_conduct_consent(user)
+
+    def test_consent_is_recorded_against_the_published_text(self, user, page):
+        save_draft(page, "<p>Draft</p>")
+
+        consent = create_code_of_conduct_consent_record(user)
+
+        assert consent.policy_revision == page.live_revision
+        assert not needs_code_of_conduct_consent(user)
+
+    def test_a_later_consent_to_a_draft_does_not_hide_the_valid_one(self, user, page):
+        create_code_of_conduct_consent_record(user)
+        CodeOfConductConsent.objects.create(
+            user=user, policy_revision=save_draft(page, "<p>Draft</p>")
         )
 
-        from legal.utils import has_valid_code_of_conduct_consent
-
-        result = has_valid_code_of_conduct_consent(mock_user)
-
-        assert result is False
-        mock_consent_model.objects.filter.assert_called_once_with(user=mock_user)
-
-    @patch("legal.utils.CodeOfConductConsent")
-    def test_returns_false_when_consent_not_up_to_date(self, mock_consent_model):
-        mock_user = MagicMock()
-        mock_consent = MagicMock()
-        mock_consent.is_up_to_date.return_value = False
-        mock_consent_model.objects.filter.return_value.order_by.return_value.first.return_value = (
-            mock_consent
-        )
-
-        from legal.utils import has_valid_code_of_conduct_consent
-
-        result = has_valid_code_of_conduct_consent(mock_user)
-
-        assert result is False
-        mock_consent.is_up_to_date.assert_called_once()
-
-    @patch("legal.utils.CodeOfConductConsent")
-    def test_returns_true_when_consent_is_valid(self, mock_consent_model):
-        mock_user = MagicMock()
-        mock_consent = MagicMock()
-        mock_consent.is_up_to_date.return_value = True
-        mock_consent_model.objects.filter.return_value.order_by.return_value.first.return_value = (
-            mock_consent
-        )
-
-        from legal.utils import has_valid_code_of_conduct_consent
-
-        result = has_valid_code_of_conduct_consent(mock_user)
-
-        assert result is True
+        assert not needs_code_of_conduct_consent(user)
 
 
-class TestGetLatestCodeOfConductRevision:
-    @patch("legal.utils.CodeOfConductPage")
-    def test_returns_latest_revision(self, mock_page_model):
-        mock_page = MagicMock()
-        mock_revision = MagicMock()
-        mock_page.revisions.order_by.return_value.first.return_value = mock_revision
-        mock_page_model.objects.live.return_value.first.return_value = mock_page
-        from legal.utils import get_latest_code_of_conduct_revision
+class TestPublishedRevision:
+    def test_page_that_was_never_published(self, db):
+        page = CodeOfConductPage.objects.live().get()
+        assert page.live_revision is None
 
-        result = get_latest_code_of_conduct_revision()
+        with pytest.raises(Revision.DoesNotExist):
+            get_published_code_of_conduct_revision()
 
-        assert result is mock_revision
-        mock_page.revisions.order_by.assert_called_once_with("-created_at")
+        revision = page.save_revision()
+        assert get_published_code_of_conduct_revision() == revision
 
 
 class TestCreateCodeOfConductConsentRecord:
     @patch("legal.utils.timezone")
-    @patch("legal.utils.get_latest_code_of_conduct_revision")
+    @patch("legal.utils.get_published_code_of_conduct_revision")
     @patch("legal.utils.CodeOfConductConsent")
     def test_creates_consent_record(self, mock_consent_model, mock_get_revision, mock_timezone):
         mock_user = MagicMock()
@@ -77,8 +96,6 @@ class TestCreateCodeOfConductConsentRecord:
         mock_get_revision.return_value = mock_revision
         mock_timezone.now.return_value = mock_now
         mock_consent_model.objects.create.return_value = mock_consent_record
-
-        from legal.utils import create_code_of_conduct_consent_record
 
         result = create_code_of_conduct_consent_record(mock_user, consent_ip="192.168.1.1")
 
@@ -91,7 +108,7 @@ class TestCreateCodeOfConductConsentRecord:
         )
 
     @patch("legal.utils.timezone")
-    @patch("legal.utils.get_latest_code_of_conduct_revision")
+    @patch("legal.utils.get_published_code_of_conduct_revision")
     @patch("legal.utils.CodeOfConductConsent")
     def test_creates_consent_record_without_ip(
         self, mock_consent_model, mock_get_revision, mock_timezone
@@ -102,8 +119,6 @@ class TestCreateCodeOfConductConsentRecord:
 
         mock_get_revision.return_value = mock_revision
         mock_timezone.now.return_value = mock_now
-
-        from legal.utils import create_code_of_conduct_consent_record
 
         create_code_of_conduct_consent_record(mock_user)
 
