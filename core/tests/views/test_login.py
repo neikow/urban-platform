@@ -30,6 +30,18 @@ class TestLoginForm:
         assert "user" in form.cleaned_data
         assert form.cleaned_data["user"] == user
 
+    @pytest.mark.parametrize(
+        ("registered", "typed"),
+        [("jean@example.com", "Jean@Example.com"), ("Jean@example.com", "jean@example.com")],
+    )
+    def test_case_of_the_email_does_not_matter(self, registered, typed):
+        user = User.objects.create_user(email=registered, password="TestPass123")
+
+        form = LoginForm(data={"email": typed, "password": "TestPass123"})
+
+        assert form.is_valid()
+        assert form.cleaned_data["user"] == user
+
     def test_form_invalid_with_wrong_password(self):
         User.objects.create_user(
             email="testuser@example.com",

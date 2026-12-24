@@ -55,6 +55,10 @@ msgstr "%(website_name)s — actualités"
 msgid "Skip to content"
 msgstr "Aller au contenu"
 
+#: core/models/user.py
+msgid "An account with this email address already exists."
+msgstr "Un compte existe déjà avec cette adresse email."
+
 #~ msgid "Sign up"
 #~ msgstr "S'inscrire"
 

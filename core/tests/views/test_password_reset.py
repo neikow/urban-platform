@@ -46,6 +46,12 @@ class TestPasswordResetRequestView:
         mock_task.delay.assert_called_once_with(user.pk)
 
     @patch("core.views.password_reset.send_password_reset_email")
+    def test_case_of_the_email_does_not_matter(self, mock_task, client, user):
+        client.post(reverse("password_reset_request"), {"email": user.email.capitalize()})
+
+        mock_task.delay.assert_called_once_with(user.pk)
+
+    @patch("core.views.password_reset.send_password_reset_email")
     def test_nonexistent_email_still_redirects(self, mock_task, client, db):
         response = client.post(
             reverse("password_reset_request"),
