@@ -6,18 +6,9 @@ from legal.models import CodeOfConductConsent, CodeOfConductPage
 
 
 def has_valid_code_of_conduct_consent(user: User) -> bool:
-    last_consent = (
-        CodeOfConductConsent.objects.filter(
-            user=user,
-        )
-        .order_by("-consented_at")
-        .first()
-    )
-
-    if not last_consent or not last_consent.is_up_to_date():
-        return False
-
-    return True
+    # Not only the last one: it may be for a draft, recorded before issue #255 was fixed.
+    consents = CodeOfConductConsent.objects.filter(user=user).select_related("policy_revision")
+    return any(consent.is_up_to_date() for consent in consents)
 
 
 def needs_code_of_conduct_consent(user: User) -> bool:
@@ -30,26 +21,26 @@ def needs_code_of_conduct_consent(user: User) -> bool:
     return not has_valid_code_of_conduct_consent(user)
 
 
-def get_latest_code_of_conduct_revision() -> Revision:
+def get_published_code_of_conduct_revision() -> Revision:
     code_of_conduct_page: CodeOfConductPage | None = CodeOfConductPage.objects.live().first()
     if code_of_conduct_page is None:
         raise CodeOfConductPage.DoesNotExist("No live CodeOfConductPage found.")
 
-    latest_revision = code_of_conduct_page.revisions.order_by("-created_at").first()
-    if latest_revision is None:
+    revision = code_of_conduct_page.published_revision
+    if revision is None:
         raise Revision.DoesNotExist("No revisions found for the live CodeOfConductPage.")
 
-    return latest_revision
+    return revision
 
 
 def create_code_of_conduct_consent_record(
     user: User, consent_ip: str | None = None
 ) -> CodeOfConductConsent:
-    latest_revision = get_latest_code_of_conduct_revision()
+    revision = get_published_code_of_conduct_revision()
 
     consent_record = CodeOfConductConsent.objects.create(
         user=user,
-        policy_revision=latest_revision,
+        policy_revision=revision,
         consent_ip=consent_ip,
         consented_at=timezone.now(),
     )

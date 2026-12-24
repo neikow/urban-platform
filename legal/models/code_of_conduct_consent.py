@@ -37,8 +37,7 @@ class CodeOfConductConsent(models.Model):
 
     def is_up_to_date(self) -> bool:
         page = self.policy_revision.content_object
-        latest_revision = page.revisions.order_by("-created_at").first()
-        return latest_revision == self.policy_revision
+        return page is not None and page.published_revision == self.policy_revision
 
     def __str__(self) -> str:
         return f"{self.user} consent to Code Of Conduct ({self.policy_revision.created_at})"
