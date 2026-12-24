@@ -5,6 +5,7 @@ import django_stubs_ext
 from celery.schedules import crontab
 from dotenv import load_dotenv
 
+from urban_platform.tools.csp import content_security_policy
 from urban_platform.tools.setup_sentry import setup_sentry
 
 load_dotenv()
@@ -61,6 +62,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "urban_platform.tools.csp.SiteContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -70,6 +72,9 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
 ]
+
+# Report-only: browsers log what the policy would block, and block nothing.
+SECURE_CSP_REPORT_ONLY = content_security_policy(ANALYTICS_SCRIPT_TAG)
 
 ROOT_URLCONF = "urban_platform.urls"
 

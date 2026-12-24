@@ -1,3 +1,10 @@
+# Files named by ManifestStaticFilesStorage (styles.0123456789ab.css):
+# their name changes with their content. An empty value adds no header.
+map $uri $static_cache_control {
+    default                                    "";
+    "~^/static/.+\.[0-9a-f]{12}\.[a-z0-9]+$"   "public, max-age=31536000, immutable";
+}
+
 upstream urban_platform_web {
     server ${UPSTREAM_NAME}:8000;
 }
@@ -7,6 +14,7 @@ server {
 
     location /static/ {
         alias /app/staticfiles/;
+        add_header Cache-Control $static_cache_control;
     }
 
     # Content archives (core.content_transfer) are only served by Django, to superusers.
