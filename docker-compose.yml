@@ -34,6 +34,7 @@ x-django-common: &django-common
         # Sentry configuration
         - SENTRY_DSN=${SENTRY_DSN}
         - SENTRY_RELEASE=${SENTRY_RELEASE}
+        - SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-0.1}
 
 services:
     web:

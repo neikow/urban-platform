@@ -32,7 +32,20 @@ def setup_sentry(dsn: str, environment: str) -> None:
         dsn=dsn,
         environment=environment,
         release=os.environ.get("SENTRY_RELEASE"),
-        send_default_pii=True,
-        traces_sample_rate=1.0,
+        # Every category is set: from SDK 3 on, those left out are collected.
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_headers": {
+                "request": {"mode": "denylist", "terms": ["forwarded", "-ip", "remote-"]}
+            },
+            "http_bodies": [],
+            "url_query_params": {"mode": "off"},
+            "database_query_data": False,
+            "queues": False,
+            # Users are shown by their email address, and forms hold what people typed.
+            "stack_frame_variables": False,
+        },
+        traces_sample_rate=float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE") or 0.1),
         before_send=_before_send,
     )
