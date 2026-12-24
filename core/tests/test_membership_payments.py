@@ -488,6 +488,13 @@ class TestReturnFromHelloAsso:
         get.assert_not_called()
         assert not Membership.objects.exists()
 
+    def test_malformed_checkout_id(self, client, resident):
+        client.force_login(resident)
+
+        response = client.get(reverse("membership_return"), {"checkoutIntentId": "²"})
+
+        assert response["Location"] == reverse("membership")
+
     def test_login_required(self, client):
         response = client.get(reverse("membership_return"), {"checkoutIntentId": "42"})
 
@@ -532,6 +539,33 @@ class TestHelloAssoNotification:
 
         assert response.status_code == 200
         get.assert_not_called()
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            {"data": {"order": "x"}},
+            {"data": {"order": ["x"]}},
+            {"data": "x", "metadata": "x"},
+            {"metadata": {"payment": "²"}},
+            {"metadata": {"payment": "9" * 5000}},
+            {"data": {"checkoutIntentId": "²"}},
+            {"data": {"checkoutIntentId": {"id": 1}}},
+        ],
+    )
+    def test_unexpected_shapes_are_ignored(self, client, db, body):
+        response = self.post(client, body)
+
+        assert response.status_code == 200
+        assert response.json() == {"status": "ignored"}
+
+    def test_found_by_the_order_s_checkout_id(self, client, resident, no_email):
+        payment = pending_payment(resident)
+
+        with paid():
+            self.post(client, {"data": {"order": {"checkoutIntentId": 42}}})
+
+        payment.refresh_from_db()
+        assert payment.status == MembershipPaymentStatus.PAID
 
     def test_invalid_body(self, client, db):
         assert self.post(client, "not json").status_code == 400

@@ -1,3 +1,4 @@
+import json
 from typing import Any
 
 from django.core.exceptions import PermissionDenied
@@ -17,6 +18,15 @@ PARTICIPATION_RATE = "20/m"
 
 def json_error(error: Any, status: int, **extra: Any) -> JsonResponse:
     return JsonResponse({"success": False, "error": error, **extra}, status=status)
+
+
+def json_object(request: HttpRequest) -> dict[str, Any] | None:
+    """The JSON object in the request's body, or None when it holds anything else."""
+    try:
+        body = json.loads(request.body)
+    except ValueError:  # also raised for bytes that are not text
+        return None
+    return body if isinstance(body, dict) else None
 
 
 class ParticipationMixin:

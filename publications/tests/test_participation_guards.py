@@ -146,6 +146,21 @@ class TestCodeOfConductRequired:
 
 
 @pytest.mark.django_db
+class TestMalformedBody:
+    @pytest.mark.parametrize("body", ["[]", "null", '"yes"', "1", "{", "", b"\xff"])
+    def test_refused(self, client, participant, voting_project, ideas_project, body):
+        client.force_login(participant)
+
+        for url in (
+            f"/api/projects/{voting_project.pk}/vote/",
+            f"/api/projects/{ideas_project.pk}/idea/",
+        ):
+            response = client.post(url, data=body, content_type="application/json")
+
+            assert response.status_code == 400
+
+
+@pytest.mark.django_db
 class TestLengthLimits:
     def test_vote_comment_too_long(self, client, participant, voting_project):
         client.force_login(participant)

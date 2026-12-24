@@ -1,4 +1,3 @@
-import json
 from typing import cast
 
 from django.http import HttpRequest, JsonResponse
@@ -7,7 +6,7 @@ from django.views import View
 
 from core.models import User
 from publications.models.form import VOTE_COMMENT_MAX_LENGTH, FormResponse, VoteChoice
-from publications.views.mixins import ParticipationMixin, json_error
+from publications.views.mixins import ParticipationMixin, json_error, json_object
 from publications.services import get_vote_results
 
 
@@ -29,9 +28,8 @@ class VoteView(ParticipationMixin, View):
                 status=400,
             )
 
-        try:
-            data = json.loads(request.body)
-        except json.JSONDecodeError:
+        data = json_object(request)
+        if data is None:
             return JsonResponse(
                 {"success": False, "error": _("Invalid JSON data")},
                 status=400,
