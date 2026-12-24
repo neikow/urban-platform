@@ -59,9 +59,6 @@ updates:
           update-types: ["version-update:semver-major", "version-update:semver-minor"]
         - dependency-name: "node"
           update-types: ["version-update:semver-major"]
-        # Stay on a stable branch (even minor): 1.31.0 lacks the fixes of 1.30.9.
-        - dependency-name: "nginx"
-          update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: "docker-compose"
     directory: "/"
