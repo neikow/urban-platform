@@ -130,6 +130,17 @@ class TestSecurityEvents:
         assert failed.user is None
         assert not entries(citizen, "core.auth.login_failed").exists()
 
+    def test_failed_login_keeps_the_address(self, client):
+        editor = make_user(UserRole.EDITOR, "editor@example.com")
+
+        client.post(
+            reverse("login"),
+            {"modal-email": editor.email, "modal-password": "wrong"},
+            headers={"X-Forwarded-For": "203.0.113.7, 8.8.8.8"},
+        )
+
+        assert entries(editor, "core.auth.login_failed").get().data == {"ip": "8.8.8.8"}
+
     def test_password_change(self, client):
         user = make_user(UserRole.CITIZEN, "citizen@example.com")
         client.force_login(user)

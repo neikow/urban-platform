@@ -20,6 +20,10 @@ class LoginForm(forms.Form):
         widget=DaisyPasswordInput(placeholder="••••••••"), required=True, label="Mot de passe"
     )
 
+    def __init__(self, *args: Any, request: HttpRequest | None = None, **kwargs: Any) -> None:
+        self.request = request
+        super().__init__(*args, **kwargs)
+
     def clean(self) -> dict[str, Any] | None:
         cleaned_data = super().clean()
         if not cleaned_data:
@@ -29,7 +33,7 @@ class LoginForm(forms.Form):
         password = cleaned_data.get("password")
 
         if email and password:
-            user = authenticate(username=email, password=password)
+            user = authenticate(self.request, username=email, password=password)
             if user is None:
                 raise forms.ValidationError("Email ou mot de passe incorrect.")
             cleaned_data["user"] = user
@@ -51,7 +55,7 @@ class LoginView(JsonResponseMixin, View):
                 status=429,
             )
 
-        form = LoginForm(request.POST, prefix="modal")
+        form = LoginForm(request.POST, prefix="modal", request=request)
 
         if form.is_valid():
             user = form.cleaned_data["user"]
