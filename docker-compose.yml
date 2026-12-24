@@ -166,7 +166,7 @@ services:
     # writing. Chown them to the runtime uid (1000, "appuser") before those
     # containers start. Runs as root, idempotent, exits 0.
     volume_init:
-        image: alpine:3.21
+        image: alpine:3.25
         container_name: ${COMPOSE_PROJECT_NAME:-urban-platform}-volume-init
         command: chown -R 1000:1000 /app/staticfiles /app/mediafiles /app/.cache/uv
         volumes:
