@@ -130,9 +130,8 @@ def anonymize_old_email_events() -> int:
     days = getattr(settings, "EMAIL_EVENT_ANONYMIZE_DAYS", 30)
     cutoff_date = timezone.now() - timedelta(days=days)
 
-    old_events = EmailEvent.objects.filter(
-        created_at__lt=cutoff_date,
-        user__isnull=False,
+    old_events = EmailEvent.objects.filter(created_at__lt=cutoff_date).exclude(
+        user__isnull=True, recipient_email=""
     )
 
     count = old_events.update(
