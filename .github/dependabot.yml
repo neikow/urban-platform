@@ -36,3 +36,34 @@ updates:
         actions-deps:
             patterns:
             - "*"
+
+  # Maintain base images
+  - package-ecosystem: "docker"
+    directories:
+      - "/"
+      - "/nginx"
+    schedule:
+      interval: "weekly"
+    groups:
+        docker-images:
+            patterns:
+            - "*"
+    ignore:
+        # Python follows .python-version and Node .nvmrc: bump them together.
+        - dependency-name: "python"
+          update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        - dependency-name: "node"
+          update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+        compose-images:
+            patterns:
+            - "*"
+    ignore:
+        # A new PostgreSQL major cannot read the previous one's data files.
+        - dependency-name: "postgres"
+          update-types: ["version-update:semver-major"]
