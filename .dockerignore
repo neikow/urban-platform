@@ -1,3 +1,8 @@
+# Secrets and history: the final image copies the whole build context
+.env
+.env.*
+.git
+
 # Django project
 /media/
 /static/
