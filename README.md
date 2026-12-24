@@ -45,7 +45,7 @@
 | core/management/commands/export\_content.py                    |       13 |        0 |        0 |        0 |    100.00% |           |
 | core/management/commands/import\_associations.py               |       31 |        1 |        8 |        2 |     92.31% |37, 48-\>52, 52-\>exit |
 | core/management/commands/import\_content.py                    |       16 |        2 |        0 |        0 |     87.50% |     34-35 |
-| core/membership\_payments.py                                   |       91 |        5 |       32 |        4 |     92.68% |76, 102-\>110, 111-\>121, 153-156 |
+| core/membership\_payments.py                                   |       99 |        5 |       34 |        4 |     93.23% |76, 102-\>113, 114-\>124, 168-171 |
 | core/membership\_reminders.py                                  |       33 |        2 |        6 |        0 |     94.87% |     69-70 |
 | core/memberships.py                                            |      127 |        2 |       12 |        3 |     96.40% |37-\>45, 92, 100 |
 | core/models/\_\_init\_\_.py                                    |       14 |        0 |        0 |        0 |    100.00% |           |
@@ -187,7 +187,7 @@
 | publications/views/vote\_stats.py                              |       61 |        0 |        8 |        0 |    100.00% |           |
 | publications/wagtail\_hooks.py                                 |       52 |        6 |        4 |        0 |     85.71% |78-80, 86, 94, 103 |
 | publications/widgets.py                                        |       32 |        0 |        2 |        0 |    100.00% |           |
-| **TOTAL**                                                      | **7062** |  **668** | **1216** |  **156** | **88.38%** |           |
+| **TOTAL**                                                      | **7070** |  **668** | **1218** |  **156** | **88.39%** |           |
 
 
 ## Setup coverage badge
