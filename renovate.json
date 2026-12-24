@@ -1,0 +1,35 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":timezone(Europe/Paris)"],
+  "schedule": ["before 6am on monday"],
+  "packageRules": [
+    { "matchManagers": ["npm"], "groupName": "npm-deps" },
+    { "matchManagers": ["pep621"], "groupName": "uv-deps" },
+    { "matchManagers": ["github-actions"], "groupName": "actions-deps" },
+    { "matchManagers": ["dockerfile"], "groupName": "docker-images" },
+    { "matchManagers": ["docker-compose"], "groupName": "compose-images" },
+    {
+      "description": "django-celery-beat 2.9.0 requires Django < 6.1.",
+      "matchPackageNames": ["django"],
+      "allowedVersions": "<6.1"
+    },
+    {
+      "description": "Python follows .python-version: bump it everywhere together, by hand.",
+      "matchPackageNames": ["python"],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
+    },
+    {
+      "description": "Node follows .nvmrc; @types/node follows Node.",
+      "matchPackageNames": ["node", "@types/node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "A new PostgreSQL major cannot read the previous one's data files.",
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}
