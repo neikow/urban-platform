@@ -62,7 +62,7 @@
 | core/models/neighborhood\_association.py                       |       32 |        0 |        0 |        0 |    100.00% |           |
 | core/models/notification\_dispatch.py                          |       16 |        1 |        0 |        0 |     93.75% |        27 |
 | core/models/task\_run.py                                       |       30 |        0 |        2 |        0 |    100.00% |           |
-| core/models/user.py                                            |      124 |        4 |       10 |        3 |     94.78% |49, 64, 175, 222 |
+| core/models/user.py                                            |      128 |        4 |       10 |        3 |     94.93% |54, 69, 180, 234 |
 | core/notifications/\_\_init\_\_.py                             |       16 |        0 |        0 |        0 |    100.00% |           |
 | core/notifications/recipients.py                               |        6 |        0 |        0 |        0 |    100.00% |           |
 | core/notifications/tasks.py                                    |       40 |        6 |        6 |        1 |     84.78% | 71-75, 80 |
@@ -187,7 +187,7 @@
 | publications/views/vote\_stats.py                              |       61 |        0 |        8 |        0 |    100.00% |           |
 | publications/wagtail\_hooks.py                                 |       52 |        6 |        4 |        0 |     85.71% |78-80, 86, 94, 103 |
 | publications/widgets.py                                        |       32 |        0 |        2 |        0 |    100.00% |           |
-| **TOTAL**                                                      | **7044** |  **673** | **1212** |  **158** | **88.26%** |           |
+| **TOTAL**                                                      | **7048** |  **673** | **1212** |  **158** | **88.27%** |           |
 
 
 ## Setup coverage badge
