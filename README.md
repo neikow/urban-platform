@@ -123,14 +123,14 @@
 | legal/management/commands/\_\_init\_\_.py                      |        0 |        0 |        0 |        0 |    100.00% |           |
 | legal/management/commands/populate\_legal\_pages.py            |       57 |       57 |       12 |        0 |      0.00% |     1-119 |
 | legal/models/\_\_init\_\_.py                                   |        6 |        0 |        0 |        0 |    100.00% |           |
-| legal/models/code\_of\_conduct.py                              |       16 |        0 |        0 |        0 |    100.00% |           |
-| legal/models/code\_of\_conduct\_consent.py                     |       18 |        0 |        0 |        0 |    100.00% |           |
+| legal/models/code\_of\_conduct.py                              |       19 |        0 |        0 |        0 |    100.00% |           |
+| legal/models/code\_of\_conduct\_consent.py                     |       17 |        0 |        0 |        0 |    100.00% |           |
 | legal/models/cookies\_policy.py                                |       16 |        0 |        0 |        0 |    100.00% |           |
 | legal/models/legal\_index.py                                   |       14 |        0 |        0 |        0 |    100.00% |           |
 | legal/models/privacy\_policy.py                                |       16 |        0 |        0 |        0 |    100.00% |           |
 | legal/models/terms\_of\_service.py                             |       16 |        0 |        0 |        0 |    100.00% |           |
 | legal/permissions.py                                           |       11 |        0 |        2 |        0 |    100.00% |           |
-| legal/utils.py                                                 |       25 |        2 |        8 |        2 |     87.88% |    36, 40 |
+| legal/utils.py                                                 |       23 |        1 |        6 |        1 |     93.10% |        27 |
 | legal/views.py                                                 |       38 |        0 |        6 |        0 |    100.00% |           |
 | pedagogy/\_\_init\_\_.py                                       |        0 |        0 |        0 |        0 |    100.00% |           |
 | pedagogy/apps.py                                               |        4 |        0 |        0 |        0 |    100.00% |           |
@@ -187,7 +187,7 @@
 | publications/views/vote\_stats.py                              |       61 |        0 |        8 |        0 |    100.00% |           |
 | publications/wagtail\_hooks.py                                 |       52 |        6 |        4 |        0 |     85.71% |78-80, 86, 94, 103 |
 | publications/widgets.py                                        |       32 |        0 |        2 |        0 |    100.00% |           |
-| **TOTAL**                                                      | **7048** |  **673** | **1212** |  **158** | **88.27%** |           |
+| **TOTAL**                                                      | **7048** |  **672** | **1210** |  **157** | **88.29%** |           |
 
 
 ## Setup coverage badge
