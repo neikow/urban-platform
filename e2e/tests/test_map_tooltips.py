@@ -41,6 +41,9 @@ def test_project_title_is_shown_as_text(page: Page, base_url: str):
     page.route(f"{base_url}/actualites/", with_markup)
     page.goto(f"{base_url}/actualites/")
 
+    # The map refits when the boundary loads, moving the markers: `force` skips
+    # the check that the marker is stable.
+    expect(page.locator("#projects-map .map-boundary").first).to_be_attached()
     page.locator("#projects-map .map-project").first.hover(force=True)
 
     expect_plain_text(page, "#projects-map")
