@@ -7,7 +7,7 @@ from django.contrib.auth.models import (
     BaseUserManager,
     PermissionsMixin,
 )
-from django.db import models
+from django.db import models, transaction
 from django.db.models import F
 from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
@@ -275,6 +275,8 @@ class User(AbstractBaseUser, PermissionsMixin):
         self.last_name = "Supprimé"
         self.email = f"deleted.{self.uuid}@deleted.local"
         self.phone_number = ""
+        # The postal code stays: vote and idea statistics tell local residents apart.
+        self.neighborhood = None
         self.address = ""
         self.location = None
         self.association = None
@@ -289,4 +291,16 @@ class User(AbstractBaseUser, PermissionsMixin):
         self.notify_event_reminders = False
         self.is_verified = False
 
-        self.save()
+        with transaction.atomic():
+            self.save()
+            self.forget_emails()
+            # The consent stays as a proof, without the address it came from.
+            self.code_of_conduct_consents.update(consent_ip=None)
+        profile = getattr(self, "wagtail_userprofile", None)
+        if profile is not None:
+            profile.avatar.delete(save=False)
+            profile.delete()
+
+    def forget_emails(self) -> None:
+        """Clear the addresses from the email log; errors can quote them."""
+        self.email_events.update(recipient_email="", error_message="")

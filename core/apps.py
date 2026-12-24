@@ -69,6 +69,14 @@ class CoreConfig(AppConfig):
             on_association_saved,
         )
 
+        # Deleting an account in the admin leaves its entries in the email log.
+        def forget_emails(sender: type, instance: Any, **kwargs: Any) -> None:
+            instance.forget_emails()
+
+        pre_delete.connect(
+            forget_emails, sender="core.User", dispatch_uid="core.user.forget_emails", weak=False
+        )
+
         post_save.connect(
             on_association_saved,
             sender="core.NeighborhoodAssociation",
