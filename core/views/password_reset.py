@@ -45,7 +45,7 @@ class PasswordResetRequestView(FormView):
         email = form.cleaned_data["email"]
 
         try:
-            user = User.objects.get(email=email)
+            user = User.objects.get(email__iexact=email)
             send_password_reset_email.delay(user.pk)  # type: ignore[attr-defined]
         except User.DoesNotExist:
             # Prevent user enumeration

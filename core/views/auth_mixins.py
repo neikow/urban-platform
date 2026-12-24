@@ -37,7 +37,7 @@ class EmailValidationMixin:
         if not email or not isinstance(email, str):
             raise forms.ValidationError("Email invalide.")
 
-        if User.objects.filter(email=email).exists():
+        if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("Email déjà utilisé.")
 
         return email

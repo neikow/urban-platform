@@ -127,7 +127,7 @@ class ProfileUpdateForm(AddressFieldMixin, forms.Form):
         if not email:
             raise forms.ValidationError("Email invalide.")
 
-        if email != self.user.email and User.objects.filter(email=email).exists():
+        if User.objects.filter(email__iexact=email).exclude(pk=self.user.pk).exists():
             raise forms.ValidationError("Cet email est déjà utilisé.")
 
         return email

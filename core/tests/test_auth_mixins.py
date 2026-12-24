@@ -71,6 +71,15 @@ class TestEmailValidationMixin:
             EmailValidationMixin.validate_email_unique(email)
         assert "déjà utilisé" in str(exc_info.value)
 
+    def test_validate_email_unique_ignores_case(self):
+        from django.contrib.auth import get_user_model
+
+        User = get_user_model()
+        User.objects.create_user(email="jean@example.com", password="TestPass123")
+
+        with pytest.raises(forms.ValidationError):
+            EmailValidationMixin.validate_email_unique("Jean@example.com")
+
     def test_validate_email_unique_empty_email(self):
         with pytest.raises(forms.ValidationError) as exc_info:
             EmailValidationMixin.validate_email_unique("")

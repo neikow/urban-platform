@@ -9,6 +9,7 @@ from django.contrib.auth.models import (
 )
 from django.db import models
 from django.db.models import F
+from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
 if TYPE_CHECKING:
@@ -43,6 +44,10 @@ class UserManager(BaseUserManager["User"]):
     def deleted_only(self) -> models.QuerySet["User"]:
         """Return only soft-deleted users."""
         return super().get_queryset().filter(deleted_at__isnull=False)
+
+    def get_by_natural_key(self, username: str | None) -> "User":
+        """The account to log in: the case of the address does not matter."""
+        return self.get(email__iexact=username)
 
     def create_user(self, email: str, password: str | None = None, **extra_fields: Any) -> "User":
         if not email:
@@ -188,6 +193,13 @@ class User(AbstractBaseUser, PermissionsMixin):
         verbose_name = _("User")
         verbose_name_plural = _("Users")
         ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("email"),
+                name="unique_email_ignoring_case",
+                violation_error_message=_("An account with this email address already exists."),
+            )
+        ]
         # Granted from the role (core.auth_backends), never stored.
         permissions = [
             ("view_participation_stats", _("Can see vote and idea statistics")),

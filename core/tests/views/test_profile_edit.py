@@ -172,6 +172,14 @@ class ProfileEditViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFormError(response.context["form"], "email", "Cet email est déjà utilisé.")
 
+    def test_duplicate_email_ignores_case(self) -> None:
+        User.objects.create_user(email="other@example.com", password="Password123")
+
+        self.change_email(email="Other@example.com", email_password="Password123")
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "testuser@example.com")
+
     def test_invalid_postal_code_validation(self) -> None:
         self.client.force_login(self.user)
 
