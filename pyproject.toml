@@ -5,7 +5,7 @@ description = "Civic participation platform for Marseille's 7th arrondissement (
 requires-python = ">=3.13"
 dependencies = [
     "celery[redis]==5.7.0",
-    "django==6.0.3",
+    "django==6.0.11",
     "django-celery-beat==2.9.0",
     "django-ratelimit==4.1.0",
     "django-stubs-ext==6.1.2",

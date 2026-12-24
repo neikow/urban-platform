@@ -26,6 +26,11 @@ updates:
         uv-deps:
             patterns:
             - "*"
+    ignore:
+        # django-celery-beat 2.9.0 requires Django < 6.1. Without this, the whole
+        # update fails to resolve and 6.0.x patches are never proposed.
+        - dependency-name: "django"
+          versions: [">=6.1"]
 
   # Maintain dependencies for GitHub Actions
   - package-ecosystem: "github-actions"
