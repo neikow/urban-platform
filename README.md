@@ -94,7 +94,7 @@
 | core/views/docs.py                                             |       33 |       20 |       10 |        0 |     30.23% |16-17, 20-23, 26-46 |
 | core/views/email\_verify.py                                    |       37 |        0 |        8 |        0 |    100.00% |           |
 | core/views/health.py                                           |        8 |        0 |        0 |        0 |    100.00% |           |
-| core/views/login.py                                            |       39 |        0 |       12 |        0 |    100.00% |           |
+| core/views/login.py                                            |       42 |        0 |       12 |        0 |    100.00% |           |
 | core/views/logout.py                                           |        8 |        0 |        0 |        0 |    100.00% |           |
 | core/views/me.py                                               |       16 |        0 |        0 |        0 |    100.00% |           |
 | core/views/membership.py                                       |      117 |        8 |       28 |        5 |     91.03% |96, 100-101, 103, 110, 134, 156-157 |
@@ -187,7 +187,7 @@
 | publications/views/vote\_stats.py                              |       61 |        0 |        8 |        0 |    100.00% |           |
 | publications/wagtail\_hooks.py                                 |       52 |        6 |        4 |        0 |     85.71% |78-80, 86, 94, 103 |
 | publications/widgets.py                                        |       32 |        0 |        2 |        0 |    100.00% |           |
-| **TOTAL**                                                      | **7059** |  **668** | **1216** |  **156** | **88.37%** |           |
+| **TOTAL**                                                      | **7062** |  **668** | **1216** |  **156** | **88.38%** |           |
 
 
 ## Setup coverage badge
