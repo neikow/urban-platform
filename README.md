@@ -19,7 +19,7 @@
 | core/\_\_init\_\_.py                                           |        0 |        0 |        0 |        0 |    100.00% |           |
 | core/admin\_dashboard.py                                       |      105 |        0 |       10 |        2 |     98.26% |45-\>exit, 60-\>68 |
 | core/admin\_menu.py                                            |       53 |        2 |        8 |        2 |     93.44% |   72, 111 |
-| core/apps.py                                                   |       35 |        0 |        2 |        0 |    100.00% |           |
+| core/apps.py                                                   |       38 |        0 |        2 |        0 |    100.00% |           |
 | core/area\_index.py                                            |       85 |        1 |       32 |        1 |     98.29% |        54 |
 | core/association\_import.py                                    |       64 |        1 |       20 |        1 |     97.62% |68, 108-\>107 |
 | core/associations.py                                           |      108 |        0 |       28 |        1 |     99.26% |215-\>exit |
@@ -37,7 +37,7 @@
 | core/emails/\_\_init\_\_.py                                    |        0 |        0 |        0 |        0 |    100.00% |           |
 | core/emails/backend.py                                         |       30 |        1 |       16 |        4 |     89.13% |21-\>25, 23-\>22, 26, 38-\>36 |
 | core/emails/services.py                                        |       50 |        3 |        4 |        1 |     92.59% |27, 79, 118 |
-| core/emails/tasks.py                                           |      110 |       22 |        8 |        2 |     79.66% |44-48, 81-85, 95, 117-121, 164, 188-192 |
+| core/emails/tasks.py                                           |      110 |       22 |        8 |        2 |     79.66% |44-48, 81-85, 95, 117-121, 163, 187-191 |
 | core/emails/tokens.py                                          |       57 |        5 |        8 |        1 |     90.77% |44-45, 79, 82-83 |
 | core/geocoding.py                                              |       64 |        2 |       10 |        2 |     94.59% |   66, 109 |
 | core/helloasso.py                                              |       69 |        5 |        4 |        0 |     93.15% |59-60, 63-65 |
@@ -62,7 +62,7 @@
 | core/models/neighborhood\_association.py                       |       32 |        0 |        0 |        0 |    100.00% |           |
 | core/models/notification\_dispatch.py                          |       16 |        1 |        0 |        0 |     93.75% |        27 |
 | core/models/task\_run.py                                       |       30 |        0 |        2 |        0 |    100.00% |           |
-| core/models/user.py                                            |      128 |        4 |       10 |        3 |     94.93% |54, 69, 180, 234 |
+| core/models/user.py                                            |      138 |        4 |       12 |        3 |     95.33% |54, 69, 180, 234 |
 | core/notifications/\_\_init\_\_.py                             |       16 |        0 |        0 |        0 |    100.00% |           |
 | core/notifications/recipients.py                               |        6 |        0 |        0 |        0 |    100.00% |           |
 | core/notifications/tasks.py                                    |       40 |        6 |        6 |        1 |     84.78% | 71-75, 80 |
@@ -187,7 +187,7 @@
 | publications/views/vote\_stats.py                              |       61 |        0 |        8 |        0 |    100.00% |           |
 | publications/wagtail\_hooks.py                                 |       52 |        6 |        4 |        0 |     85.71% |78-80, 86, 94, 103 |
 | publications/widgets.py                                        |       32 |        0 |        2 |        0 |    100.00% |           |
-| **TOTAL**                                                      | **7070** |  **668** | **1218** |  **156** | **88.39%** |           |
+| **TOTAL**                                                      | **7083** |  **668** | **1220** |  **156** | **88.41%** |           |
 
 
 ## Setup coverage badge
