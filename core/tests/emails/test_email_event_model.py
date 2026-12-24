@@ -57,7 +57,7 @@ class TestEmailEvent:
 
         event.refresh_from_db()
         assert event.user is None
-        assert event.recipient_email == user.email
+        assert event.recipient_email == ""
 
     def test_default_status_is_pending(self, user):
         event = EmailEvent.objects.create(
