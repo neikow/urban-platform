@@ -1,4 +1,3 @@
-import json
 from typing import cast
 
 from django.http import HttpRequest, JsonResponse
@@ -7,7 +6,7 @@ from django.views import View
 
 from core.models import User
 from publications.models.idea import IDEA_MAX_LENGTH, IdeaResponse
-from publications.views.mixins import ParticipationMixin, json_error
+from publications.views.mixins import ParticipationMixin, json_error, json_object
 
 
 class IdeaView(ParticipationMixin, View):
@@ -22,9 +21,8 @@ class IdeaView(ParticipationMixin, View):
                 status=400,
             )
 
-        try:
-            data = json.loads(request.body)
-        except json.JSONDecodeError:
+        data = json_object(request)
+        if data is None:
             return JsonResponse(
                 {"success": False, "error": _("Invalid JSON data")},
                 status=400,

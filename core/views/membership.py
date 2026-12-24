@@ -22,6 +22,7 @@ from core.associations import attach_association, set_address
 from core.membership_payments import payment_from_notification, start_payment, sync_payment
 from core.models import Membership, MembershipPayment, User
 from core.models.membership import GRACE_PERIOD, may_join, membership_period
+from core.utils import parse_id
 
 from ..widgets import DaisyAddressInput
 from .auth_mixins import AddressFieldMixin, AssociationChoiceField, no_association_field
@@ -139,12 +140,12 @@ class MembershipView(View):
 @login_required
 def membership_return(request: HttpRequest) -> HttpResponse:
     """Where HelloAsso sends the member back. The payment is checked with HelloAsso itself."""
-    checkout_id = request.GET.get("checkoutIntentId", "")
+    checkout_id = parse_id(request.GET.get("checkoutIntentId"))
     payment = (
         MembershipPayment.objects.filter(
-            user=cast(User, request.user), checkout_id=int(checkout_id)
+            user=cast(User, request.user), checkout_id=checkout_id
         ).first()
-        if checkout_id.isdigit()
+        if checkout_id is not None
         else None
     )
     if request.GET.get("type") == "error" or payment is None:

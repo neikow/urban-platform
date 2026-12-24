@@ -19,6 +19,7 @@ from core import helloasso
 from core.audit import audit
 from core.models import Membership, MembershipPayment, MembershipPaymentStatus, User
 from core.models.membership import membership_period
+from core.utils import parse_id
 
 logger = logging.getLogger(__name__)
 
@@ -122,18 +123,21 @@ def record_membership(payment_id: int, order_id: int | None) -> bool:
 
 def payment_from_notification(body: dict) -> MembershipPayment | None:
     """The payment a HelloAsso notification is about, by our metadata or the checkout id."""
-    metadata = body.get("metadata") or {}
-    data = body.get("data") or {}
-    if isinstance(metadata, dict) and str(metadata.get("payment", "")).isdigit():
-        payment = MembershipPayment.objects.filter(pk=int(metadata["payment"])).first()
+    metadata, data = body.get("metadata"), body.get("data")
+    if isinstance(metadata, dict):
+        payment_id = parse_id(metadata.get("payment"))
+        payment = MembershipPayment.objects.filter(pk=payment_id).first() if payment_id else None
         if payment:
             return payment
-    checkout_id = data.get("checkoutIntentId") if isinstance(data, dict) else None
-    if isinstance(data, dict) and not checkout_id:
-        checkout_id = (data.get("order") or {}).get("checkoutIntentId")
-    if isinstance(checkout_id, (int, str)) and str(checkout_id).isdigit():
-        return MembershipPayment.objects.filter(checkout_id=int(checkout_id)).first()
-    return None
+    if not isinstance(data, dict):
+        return None
+    order = data.get("order")
+    checkout_id = parse_id(data.get("checkoutIntentId"))
+    if checkout_id is None and isinstance(order, dict):
+        checkout_id = parse_id(order.get("checkoutIntentId"))
+    if checkout_id is None:
+        return None
+    return MembershipPayment.objects.filter(checkout_id=checkout_id).first()
 
 
 def check_pending_payments() -> int:

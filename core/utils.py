@@ -26,3 +26,10 @@ def get_client_ip(request: HttpRequest) -> str | None:
 def ratelimit_ip(request: HttpRequest) -> str:
     """The address the "ip" rate limits count by (RATELIMIT_IP_META_KEY)."""
     return get_client_ip(request) or request.META["REMOTE_ADDR"]
+
+
+def parse_id(value: object) -> int | None:
+    """A positive id read from outside data, or None for anything else."""
+    text = str(value)
+    # isdigit() would let "²" through, which int() refuses. 18 digits fit in a database id.
+    return int(text) if text.isdecimal() and len(text) <= 18 else None
