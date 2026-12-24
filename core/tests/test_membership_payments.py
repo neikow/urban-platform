@@ -322,6 +322,28 @@ class TestPayments:
         no_email.assert_called_once()
         assert no_email.call_args.args[:2] == (resident.pk, "confirmation")
 
+    def test_paying_two_checkouts_covers_two_years(
+        self, resident, no_email, django_capture_on_commit_callbacks
+    ):
+        with on(date(2026, 3, 10)):
+            for checkout_id in (1, 2):
+                with checkout(checkout_id=checkout_id):
+                    start_payment(resident)
+
+            with paid(), django_capture_on_commit_callbacks(execute=True):
+                for payment in MembershipPayment.objects.order_by("checkout_id"):
+                    assert sync_payment(payment)
+
+        periods = [(date(2026, 3, 10), date(2027, 3, 9)), (date(2027, 3, 10), date(2028, 3, 9))]
+        for recorded in (Membership.objects, MembershipPayment.objects):
+            assert list(recorded.order_by("starts_on").values_list("starts_on", "ends_on")) == (
+                periods
+            )
+        assert [call.args[2]["ends_on"] for call in no_email.call_args_list] == [
+            "9 mars 2027",
+            "9 mars 2028",
+        ]
+
     def test_not_paid_yet(self, resident):
         payment = pending_payment(resident)
 
