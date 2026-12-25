@@ -1,0 +1,15 @@
+{
+  "worktree": {
+    "setup": [
+      "[ ! -f \"$PASEO_SOURCE_CHECKOUT_PATH/.env\" ] || cp -n \"$PASEO_SOURCE_CHECKOUT_PATH/.env\" .env || true",
+      "uv sync && uv run python manage.py migrate && uv run python manage.py compilemessages --ignore=.venv --ignore=node_modules",
+      "npm ci"
+    ]
+  },
+  "scripts": {
+    "web": {
+      "type": "service",
+      "command": "uv run python scripts/dev.py --no-redis --port $PASEO_PORT"
+    }
+  }
+}
