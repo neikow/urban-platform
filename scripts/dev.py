@@ -70,8 +70,10 @@ def _wait_for_redis(timeout: int = 30) -> None:
 
 
 class DevServer:
-    def __init__(self, use_docker: bool = True):
-        self.use_docker = use_docker
+    def __init__(self, use_docker: bool = True, use_redis: bool = True, port: int = 8000):
+        self.use_docker = use_docker and use_redis
+        self.use_redis = use_redis
+        self.port = port
         self.processes: list[subprocess.Popen] = []
         self.services: list[Service] = []
         self._setup_services()
@@ -100,6 +102,11 @@ class DevServer:
                 start=self._start_django,
             )
         )
+
+        # Celery needs a broker. Tasks run inside the web process in development
+        # (CELERY_TASK_ALWAYS_EAGER): only the scheduled ones are missing without it.
+        if not self.use_redis:
+            return
 
         self.services.append(
             Service(
@@ -156,14 +163,16 @@ class DevServer:
         print("🚀 Starting Django development server...")
         env = os.environ.copy()
         env["DJANGO_SETTINGS_MODULE"] = "urban_platform.settings.dev"
+        if not self.use_redis:
+            env["DEV_WITHOUT_REDIS"] = "1"
 
         process = subprocess.Popen(  # nosec
-            ["uv", "run", "python", "manage.py", "runserver"],
+            ["uv", "run", "python", "manage.py", "runserver", str(self.port)],
             cwd=PROJECT_ROOT,
             env=env,
         )
         self.processes.append(process)
-        print("✅ Django dev server started at http://localhost:8000")
+        print(f"✅ Django dev server started at http://localhost:{self.port}")
         return process
 
     def _start_celery_worker(self) -> subprocess.Popen:
@@ -262,9 +271,16 @@ def main() -> None:
         help="Keep Docker containers running after stopping the dev server",
     )
 
+    parser.add_argument(
+        "--no-redis",
+        action="store_true",
+        help="Run without Redis: in-memory cache, sessions in the database, no Celery",
+    )
+    parser.add_argument("--port", type=int, default=8000, help="Port of the Django server")
+
     args = parser.parse_args()
 
-    server = DevServer(use_docker=not args.no_docker)
+    server = DevServer(use_docker=not args.no_docker, use_redis=not args.no_redis, port=args.port)
 
     if args.keep_docker:
         for service in server.services:
