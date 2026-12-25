@@ -15,6 +15,9 @@ make install   # Python + JS deps, git hooks, .env, migrations, translations, ma
 make dev       # Redis, Django on :8000, Tailwind watcher and Celery, stopped with Ctrl+C
 ```
 
+Without Docker or Redis, `uv run python scripts/dev.py --no-redis` keeps the cache in memory and
+skips Celery, so scheduled tasks don't run. `--port` changes Django's port.
+
 Run `make help` for every task. The ones you will use most:
 
 | Command         | What it does                                                    |
